@@ -5,6 +5,7 @@ import type { FetchTablesOptions } from '../services/tablesService';
 import { hasActiveTableQueryFilters } from '../services/tables/tableQueryUrl';
 import type { FetchPdfsOptions } from '../services/pdfsService';
 import type { FetchFormsOptions, ListEntriesOptions } from '../types/forms';
+import type { FormReportQueryParams } from '../types/reports';
 import type { FetchNotificationsParams } from '../services/notificationsService';
 import type { FetchAuditLogsOptions } from '../services/auditService';
 import type { FetchUsersOptions } from '../services/usersService';
@@ -62,6 +63,11 @@ export const queryKeys = {
     entries: (formId: string, options: ListEntriesOptions = {}) =>
       ['forms', 'entries', formId, options] as const,
     subscription: (formId: string) => ['forms', 'subscription', formId] as const,
+    reportsAll: ['forms', 'reports'] as const,
+    reportsOverview: (params: FormReportQueryParams = {}) =>
+      ['forms', 'reports', 'overview', params] as const,
+    reportDetail: (formId: string, params: FormReportQueryParams = {}) =>
+      ['forms', 'reports', 'detail', formId, params] as const,
   },
   notifications: {
     all: ['notifications'] as const,

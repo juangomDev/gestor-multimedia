@@ -138,6 +138,7 @@ export function useResolveFormEntryMutation(formId: string) {
         queryClient.invalidateQueries({ queryKey: ['forms', 'entries', formId] }),
         queryClient.invalidateQueries({ queryKey: queryKeys.forms.detail(formId) }),
         queryClient.invalidateQueries({ queryKey: ['forms', 'list'] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.forms.reportsAll }),
       ]);
     },
   });

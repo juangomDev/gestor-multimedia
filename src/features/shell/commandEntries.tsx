@@ -1,5 +1,5 @@
 import React from 'react';
-import { Folder, MessageSquare, Settings2, Users } from 'lucide-react';
+import { BarChart3, Folder, MessageSquare, Settings2, Users } from 'lucide-react';
 import { getFolderPathLabel } from '../../services/foldersService';
 import type { FolderItem } from '../../types/media';
 
@@ -49,13 +49,22 @@ export function buildCommandEntries(params: {
   ];
 
   if (isManager || isAdmin) {
-    navItems.push({
-      id: 'nav-team',
-      title: 'Mi equipo',
-      subtitle: 'Colaboradores, actividad y almacenamiento',
-      icon: <Users size={15} />,
-      targetPath: '/team',
-    });
+    navItems.push(
+      {
+        id: 'nav-reports',
+        title: 'Reportes de formularios',
+        subtitle: 'Dashboard analítico mensual/anual y descarga de PDF',
+        icon: <BarChart3 size={15} />,
+        targetPath: '/reports',
+      },
+      {
+        id: 'nav-team',
+        title: 'Mi equipo',
+        subtitle: 'Colaboradores, actividad y almacenamiento',
+        icon: <Users size={15} />,
+        targetPath: '/team',
+      }
+    );
   }
 
   if (isAdmin) {

@@ -4,6 +4,7 @@ import { ClipboardCheck, X } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Skeleton } from '../../components/ui/Skeleton';
+import { useAuth } from '../../context/useAuth';
 import { useToast } from '../../context/useToast';
 import {
   useDispatchFormEntryMutation,
@@ -40,6 +41,7 @@ const STATUS_TABS: Array<{ value: StatusFilter; label: string }> = [
 export const FormInboxPage: React.FC = () => {
   const { folderId, formId = '' } = useParams<{ folderId: string; formId: string }>();
   const navigate = useNavigate();
+  const { isAdmin, isManager } = useAuth();
   const { showToast } = useToast();
 
   const [trackedFormId, setTrackedFormId] = useState(formId);
@@ -129,6 +131,13 @@ export const FormInboxPage: React.FC = () => {
     ? `/folder/${form.folderId}`
     : '/';
 
+  const reportHref =
+    (isAdmin || isManager) && resolvedFormId
+      ? month
+        ? `/reports/${resolvedFormId}?periodType=month&period=${encodeURIComponent(month)}`
+        : `/reports/${resolvedFormId}`
+      : null;
+
   return (
     <div className={styles.page} data-testid="form-inbox-page">
       <FormInboxHeader
@@ -136,6 +145,7 @@ export const FormInboxPage: React.FC = () => {
         formId={formId}
         form={form}
         canManage={canResolve}
+        reportHref={reportHref}
         exportingFormat={exportingFormat}
         onOpenEmbed={() => setEmbedOpen(true)}
         onExport={(format) => void handleExport(format)}

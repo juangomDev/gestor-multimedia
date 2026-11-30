@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router';
-import { ArrowLeft, Code2, Download, Settings2, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowLeft, BarChart3, Code2, Download, Settings2, Sparkles, Trash2 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { FormSubscriptionControl } from './FormSubscriptionControl';
@@ -19,6 +19,8 @@ export interface FormInboxHeaderProps {
   form: FormDefinition | undefined;
   /** Habilita acciones de gestión (`Configurar` y `Eliminar`) cuando el usuario tiene `EDIT`/`ADMIN`. */
   canManage: boolean;
+  /** Ruta hacia el dashboard analítico del formulario (visible solo para `ADMIN` y `MANAGER`). */
+  reportHref?: string | null;
   /** Formato de exportación actualmente en curso (`xlsx` | `csv` | `null`). */
   exportingFormat: 'xlsx' | 'csv' | null;
   onOpenEmbed: () => void;
@@ -29,13 +31,14 @@ export interface FormInboxHeaderProps {
 
 /**
  * Encabezado contextual de `FormInboxPage`: título, slug público, indicador `IA activa`,
- * alertas de suscripción, integración web, exportación `.xlsx`/`.csv` y gestión del formulario.
+ * alertas de suscripción, reporte analítico, integración web, exportación `.xlsx`/`.csv` y gestión del formulario.
  */
 export const FormInboxHeader: React.FC<FormInboxHeaderProps> = ({
   backHref,
   formId,
   form,
   canManage,
+  reportHref,
   exportingFormat,
   onOpenEmbed,
   onExport,
@@ -67,6 +70,13 @@ export const FormInboxHeader: React.FC<FormInboxHeaderProps> = ({
 
     <div className={styles.actionsCluster}>
       {formId ? <FormSubscriptionControl formId={formId} /> : null}
+      {reportHref ? (
+        <Link to={reportHref} data-testid="form-open-report-link">
+          <Button variant="secondary" size="sm" icon={<BarChart3 size={14} />}>
+            Reporte
+          </Button>
+        </Link>
+      ) : null}
       {form ? (
         <Button
           variant="secondary"

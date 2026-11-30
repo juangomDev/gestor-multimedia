@@ -2,6 +2,7 @@ import React from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router';
 import {
   Archive,
+  BarChart3,
   ChevronsUpDown,
   FolderOpen,
   KeyRound,
@@ -186,18 +187,33 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate, inDrawer = false }
           </NavLink>
 
           {isManager || isAdmin ? (
-            <NavLink
-              to="/team"
-              onClick={onNavigate}
-              onMouseEnter={() => void import('../team/TeamPage')}
-              onFocus={() => void import('../team/TeamPage')}
-              className={({ isActive }) =>
-                `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`
-              }
-            >
-              <Users size={16} aria-hidden="true" />
-              <span>Mi equipo</span>
-            </NavLink>
+            <>
+              <NavLink
+                to="/reports"
+                onClick={onNavigate}
+                onMouseEnter={() => void import('../reports/FormsReportsOverviewPage')}
+                onFocus={() => void import('../reports/FormsReportsOverviewPage')}
+                className={({ isActive }) =>
+                  `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`
+                }
+              >
+                <BarChart3 size={16} aria-hidden="true" />
+                <span>Reportes</span>
+              </NavLink>
+
+              <NavLink
+                to="/team"
+                onClick={onNavigate}
+                onMouseEnter={() => void import('../team/TeamPage')}
+                onFocus={() => void import('../team/TeamPage')}
+                className={({ isActive }) =>
+                  `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`
+                }
+              >
+                <Users size={16} aria-hidden="true" />
+                <span>Mi equipo</span>
+              </NavLink>
+            </>
           ) : null}
         </div>
 

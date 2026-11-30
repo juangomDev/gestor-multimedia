@@ -104,6 +104,10 @@ export function useLiveNotifications(): void {
           }
         });
 
+        if (typeof notification.type === 'string' && notification.type.startsWith('FORM_')) {
+          void queryClient.invalidateQueries({ queryKey: queryKeys.forms.reportsAll });
+        }
+
         const summary = notification.message
           ? `${notification.title} — ${notification.message}`
           : notification.title;

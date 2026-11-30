@@ -9,6 +9,10 @@ import type { Role } from './types/auth';
 
 const DataStudioPage = lazy(() => import('./features/data-studio/DataStudioPage'));
 const FormInboxPage = lazy(() => import('./features/forms/FormInboxPage'));
+const FormsReportsOverviewPage = lazy(
+  () => import('./features/reports/FormsReportsOverviewPage')
+);
+const FormReportDetailPage = lazy(() => import('./features/reports/FormReportDetailPage'));
 const DataChatPage = lazy(() => import('./features/chat/DataChatPage'));
 const TeamPage = lazy(() => import('./features/team/TeamPage'));
 const AdminPage = lazy(() => import('./features/admin/AdminPage'));
@@ -95,6 +99,22 @@ export const AppRoutes: React.FC = () => (
         />
 
         <Route element={<RequireRole allowedRoles={['MANAGER', 'ADMIN']} />}>
+          <Route
+            path="/reports"
+            element={
+              <Suspense fallback={<RouteSkeleton label="Cargando Reportes..." />}>
+                <FormsReportsOverviewPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/reports/:formId"
+            element={
+              <Suspense fallback={<RouteSkeleton label="Cargando dashboard del formulario..." />}>
+                <FormReportDetailPage />
+              </Suspense>
+            }
+          />
           <Route
             path="/team"
             element={
