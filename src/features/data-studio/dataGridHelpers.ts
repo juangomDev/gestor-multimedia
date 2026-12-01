@@ -112,13 +112,15 @@ export interface HierarchyCrumb {
   label: string;
 }
 
+import { normalizeColumnsMeta } from '../../core/contracts/v2Contracts';
+
 /**
  * Detecta si un dataset posee estructura jerárquica Padre/Hijo (`father` / `father_id`)
  * inspeccionando tanto las columnas reales como los alias de `columnsMeta`.
  */
 export function resolveFatherHierarchyConfig(
   columns: string[],
-  columnsMeta?: Record<string, string>
+  columnsMeta?: Record<string, unknown>
 ): FatherHierarchyConfig | null {
   if (columns.length === 0) return null;
 
@@ -128,16 +130,14 @@ export function resolveFatherHierarchyConfig(
 
   let fatherColumn = directFather || '';
   let fatherAlias: string | undefined;
+  const normalizedMeta = normalizeColumnsMeta(columnsMeta);
 
-  if (columnsMeta) {
-    for (const [col, metaVal] of Object.entries(columnsMeta)) {
-      const cleanVal = (metaVal || '').trim();
-      if (!fatherColumn && /^(father|father_id|parent|parent_id)$/i.test(cleanVal)) {
-        fatherColumn = col;
-      }
-      if (col === fatherColumn && /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(cleanVal) && cleanVal !== col) {
-        fatherAlias = cleanVal;
-      }
+  for (const [col, cleanVal] of Object.entries(normalizedMeta)) {
+    if (!fatherColumn && /^(father|father_id|parent|parent_id)$/i.test(cleanVal)) {
+      fatherColumn = col;
+    }
+    if (col === fatherColumn && /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(cleanVal) && cleanVal !== col) {
+      fatherAlias = cleanVal;
     }
   }
 

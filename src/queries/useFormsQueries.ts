@@ -128,17 +128,17 @@ export function useDeleteFormMutation() {
 /**
  * Mutación Write-Once para sellar el dictamen de una entrada (`PATCH /api/v1/forms/entries/:id/resolve`).
  */
-export function useResolveFormEntryMutation(formId: string) {
+export function useResolveFormEntryMutation(_formId?: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ entryId, input }: { entryId: string; input: ResolveEntryInput }) =>
       formsService.resolveEntry(entryId, input),
     onSuccess: async () => {
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['forms', 'entries', formId] }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.forms.detail(formId) }),
-        queryClient.invalidateQueries({ queryKey: ['forms', 'list'] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.forms.all }),
         queryClient.invalidateQueries({ queryKey: queryKeys.forms.reportsAll }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.tables.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.chat.all }),
       ]);
     },
   });

@@ -12,6 +12,8 @@ import styles from './ResolveEntryDialog.module.css';
 export interface SealedEntryDetailsProps {
   form: FormDefinition;
   entry: FormEntry;
+  /** Habilita despacho de webhook solo para usuarios con permiso `EDIT`/`ADMIN`. */
+  canDispatch?: boolean;
   isDispatching: boolean;
   onDispatch: () => void;
 }
@@ -23,6 +25,7 @@ export interface SealedEntryDetailsProps {
 export const SealedEntryDetails: React.FC<SealedEntryDetailsProps> = ({
   form,
   entry,
+  canDispatch = true,
   isDispatching,
   onDispatch,
 }) => (
@@ -59,16 +62,18 @@ export const SealedEntryDetails: React.FC<SealedEntryDetailsProps> = ({
               : 'Aún no despachado al destino externo.'}
           </span>
         </div>
-        <Button
-          variant="secondary"
-          size="sm"
-          icon={<Send size={14} />}
-          loading={isDispatching}
-          onClick={onDispatch}
-          data-testid="resolve-dialog-dispatch-btn"
-        >
-          {entry.dispatchedAt ? 'Reenviar webhook' : 'Despachar webhook'}
-        </Button>
+        {canDispatch ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<Send size={14} />}
+            loading={isDispatching}
+            onClick={onDispatch}
+            data-testid="resolve-dialog-dispatch-btn"
+          >
+            {entry.dispatchedAt ? 'Reenviar webhook' : 'Despachar webhook'}
+          </Button>
+        ) : null}
       </div>
     ) : null}
   </>

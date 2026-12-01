@@ -36,7 +36,7 @@ export const DeleteFormDialog: React.FC<DeleteFormDialogProps> = ({
   const deleteForm = useDeleteFormMutation();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const entriesCount = form._count?.entries ?? form.entriesCount;
+  const entriesCount = form.entryCount ?? form._count?.entries ?? form.entriesCount;
   const linkedTableLabel = form.linkedTable?.tableName || form.linkedTable?.shortCode || null;
 
   const handleConfirmDelete = async () => {

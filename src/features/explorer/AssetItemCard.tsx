@@ -138,7 +138,19 @@ export const AssetItemCard: React.FC<AssetItemCardProps> = ({
       data-testid={`asset-card-${asset.kind}-${id}`}
     >
       {asset.kind === 'image' ? (
-        <div className={styles.thumbWrap} onClick={() => onOpen(asset)}>
+        <div
+          className={styles.thumbWrap}
+          role="button"
+          tabIndex={0}
+          aria-label={`Abrir ${asset.item.originalName}`}
+          onClick={() => onOpen(asset)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onOpen(asset);
+            }
+          }}
+        >
           {selectControl}
           <img
             src={imagesService.getImageVariantUrl(asset.item, 'thumb')}

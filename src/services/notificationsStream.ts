@@ -141,7 +141,11 @@ export function connectNotificationsStream(
       while (!disposed) {
         const { done, value } = await reader.read();
         if (done) break;
-        buffer = (buffer + decoder.decode(value, { stream: true })).replace(/\r\n?/g, '\n');
+        const decoded = decoder.decode(value, { stream: true });
+        const combined = (buffer + decoded).replace(/\r\n/g, '\n');
+        // Si el chunk termina en '\r', retenerlo hasta el siguiente chunk para no fabricar '\n\n'
+        const endsWithCr = combined.endsWith('\r');
+        buffer = endsWithCr ? combined.slice(0, -1).replace(/\r/g, '\n') + '\r' : combined.replace(/\r/g, '\n');
 
         let boundaryIdx = buffer.indexOf('\n\n');
         while (boundaryIdx !== -1) {
@@ -161,6 +165,9 @@ export function connectNotificationsStream(
         }
       }
     } finally {
+      if (disposed) {
+        void reader.cancel().catch(() => {});
+      }
       reader.releaseLock();
     }
   };
@@ -216,6 +223,12 @@ export function connectNotificationsStream(
             return;
           }
         }
+        options.onDisconnected?.();
+        return;
+      }
+
+      if (response.status === 403) {
+        options.onError?.(new Error('SSE forbidden (403)'));
         options.onDisconnected?.();
         return;
       }

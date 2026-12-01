@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router';
+import { Navigate, useLocation } from 'react-router';
 import {
   AlertCircle,
   Clock,
@@ -18,11 +18,6 @@ import { useTheme } from '../../context/useTheme';
 import { useToast } from '../../context/useToast';
 import { useHealthQuery } from '../../queries/useAdminQueries';
 import { ApiError } from '../../services/apiClient';
-import {
-  getRememberedUsername,
-  getRememberMePreference,
-  setRememberMePreference,
-} from '../../services/auth/sessionKeepAliveStorage';
 import { RouteSkeleton } from '../shell/RouteSkeleton';
 import { ServerUrlPopover } from './ServerUrlPopover';
 import styles from './LoginPage.module.css';
@@ -32,9 +27,17 @@ interface LoginErrorState {
   tone: 'danger' | 'warn';
 }
 
-/**
- * Resuelve el mensaje y severidad de un error de inicio de sesión según RFC 7807 (`401`, `429`, red).
- */
+/** Sanitiza el destino post-login impidiendo open-redirect (`//...`) o bucles a `/login`. */
+function sanitizeFromPath(
+  from?: { pathname?: string; search?: string; hash?: string } | null
+): string {
+  const pathname = from?.pathname;
+  if (!pathname || !pathname.startsWith('/') || pathname.startsWith('//') || pathname === '/login') {
+    return '/';
+  }
+  return `${pathname}${from.search ?? ''}${from.hash ?? ''}`;
+}
+
 function classifyLoginError(err: unknown): LoginErrorState {
   if (err instanceof ApiError) {
     if (err.status === 429 || err.code === 'RATE_LIMIT_EXCEEDED') {
@@ -73,29 +76,26 @@ function classifyLoginError(err: unknown): LoginErrorState {
 }
 
 /**
- * Pantalla de inicio de sesión 100% real contra `monolith-backend` (`/login`)
- * con estética "Archivo Editorial", tema dual, indicador `/health` y selector de servidor API.
+ * Pantalla de inicio de sesión 100 % real contra `monolith-backend` v2 (`/boveda/login`).
+ * Sin guardado de contraseñas ni modo demo offline.
  */
 export const LoginPage: React.FC = () => {
   const { isAuthenticated, isCheckingSession, login } = useAuth();
   const { resolvedTheme, toggleTheme } = useTheme();
   const { showToast } = useToast();
-  const navigate = useNavigate();
   const location = useLocation();
   const healthQuery = useHealthQuery(!isAuthenticated && !isCheckingSession);
 
-  const [username, setUsername] = useState(() => getRememberedUsername());
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(() => getRememberMePreference());
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorState, setErrorState] = useState<LoginErrorState | null>(null);
 
-  const from = (location.state as { from?: { pathname?: string; search?: string; hash?: string } } | null)
-    ?.from;
-  const fromPath = from?.pathname
-    ? `${from.pathname}${from.search ?? ''}${from.hash ?? ''}`
-    : '/';
+  const from = (
+    location.state as { from?: { pathname?: string; search?: string; hash?: string } } | null
+  )?.from;
+  const fromPath = sanitizeFromPath(from);
 
   if (isCheckingSession) {
     return <RouteSkeleton variant="fullscreen" label="Verificando sesión..." />;
@@ -118,12 +118,10 @@ export const LoginPage: React.FC = () => {
 
     setErrorState(null);
     setSubmitting(true);
-    setRememberMePreference(rememberMe);
 
     try {
       await login({ username: trimmedUser, password });
       showToast(`Bienvenido, ${trimmedUser}`, 'success');
-      navigate(fromPath, { replace: true });
     } catch (err: unknown) {
       setErrorState(classifyLoginError(err));
     } finally {
@@ -214,19 +212,6 @@ export const LoginPage: React.FC = () => {
                 </button>
               }
             />
-
-            <label className={styles.rememberRow} data-testid="remember-me-row">
-              <input
-                type="checkbox"
-                name="rememberMe"
-                className={styles.rememberCheckbox}
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-                disabled={submitting}
-                data-testid="remember-me-checkbox"
-              />
-              <span className={styles.rememberTitle}>Recuérdame</span>
-            </label>
 
             <div className={styles.submitRow}>
               <Button

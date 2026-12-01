@@ -4,6 +4,8 @@ import type { ApiChatAnswer } from './api';
  * Fuente documental citada por el motor RAG tabular o PDF en una respuesta analítica.
  */
 export interface ChatSource {
+  id?: string;
+  name?: string;
   tableId?: string;
   tableName?: string;
   pdfId?: string;
@@ -13,7 +15,9 @@ export interface ChatSource {
   kind?: string;
   shortCode: string;
   title?: string;
+  pageNumber?: number;
   pages?: number[];
+  excerpt?: string;
 }
 
 /**

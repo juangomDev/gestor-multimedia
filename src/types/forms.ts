@@ -75,9 +75,11 @@ export interface FormDefinition {
   autoResolveWithAi?: boolean;
   /** URL webhook opcional para despachar automáticamente o a demanda el registro sellado */
   externalTargetUrl?: string | null;
-  /** Total de respuestas/entradas registradas */
+  /** Total de respuestas/entradas registradas (campo oficial v2 `entryCount`). */
+  entryCount?: number;
+  /** Alias heredado de `entryCount`. */
   entriesCount?: number;
-  /** Conteo anidado devuelto directamente por Prisma en `GET /api/v1/forms` */
+  /** Conteo anidado heredado de Prisma. */
   _count?: {
     entries?: number;
   };
@@ -205,8 +207,10 @@ export interface ResolveEntryInput {
  */
 export interface DispatchResult {
   dispatched: boolean;
-  targetUrl: string;
-  entryId: string;
-  dispatchedAt: string;
+  statusCode?: number;
+  error?: string;
+  targetUrl?: string;
+  entryId?: string;
+  dispatchedAt?: string;
 }
 

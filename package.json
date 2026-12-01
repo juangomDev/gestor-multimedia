@@ -8,8 +8,9 @@
     "build": "tsc -b && vite build",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:contract": "vitest run --config vitest.contract.config.ts",
+    "typecheck:tests": "tsc -p tsconfig.test.json --noEmit",
     "lint": "oxlint",
-    "types:sync": "npx openapi-typescript ../monolith-backend/openapi.json -o src/types/api.generated.ts",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -25,7 +26,8 @@
     "lucide-react": "^1.63.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router": "^7.18.6"
+    "react-router": "^7.18.6",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^7.0.1",

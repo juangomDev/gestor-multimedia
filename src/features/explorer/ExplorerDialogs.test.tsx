@@ -46,7 +46,7 @@ describe('Explorer Dialogs v2 (Fase 4.3 & 4.4 — Jerarquía 3 niveles, ai_manag
     vi.restoreAllMocks();
   });
 
-  it('CreateFolderDialog hereda y bloquea el tipo del padre dentro de carpeta tipada TABLE', () => {
+  it('CreateFolderDialog bloquea subcarpetas dentro de carpeta hoja tipada TABLE (regla v2: solo CONTAINER admite hijos)', () => {
     wrap(
       <CreateFolderDialog
         open={true}
@@ -56,16 +56,15 @@ describe('Explorer Dialogs v2 (Fase 4.3 & 4.4 — Jerarquía 3 niveles, ai_manag
       />
     );
 
-    expect(screen.getByRole('radio', { name: /Tablas/i })).toBeEnabled();
-    expect(screen.getByRole('radio', { name: /Tablas/i })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('radio', { name: /Tablas/i })).toBeDisabled();
     expect(screen.getByRole('radio', { name: /Imágenes/i })).toBeDisabled();
     expect(screen.getByRole('radio', { name: /PDFs/i })).toBeDisabled();
     expect(screen.getByRole('radio', { name: /Contenedor/i })).toBeDisabled();
   });
 
-  it('EditFolderDialog y DeleteFolderDialog protegen General y shared', () => {
+  it('EditFolderDialog y DeleteFolderDialog protegen la bóveda de sistema shared y permiten editar carpetas regulares', () => {
     const editView = wrap(
-      <EditFolderDialog folder={ALL_FOLDERS[5]} open={true} onOpenChange={vi.fn()} />
+      <EditFolderDialog folder={ALL_FOLDERS[6]} open={true} onOpenChange={vi.fn()} />
     );
     expect(screen.getByLabelText(/Nombre de la carpeta/i)).toBeDisabled();
     editView.unmount();

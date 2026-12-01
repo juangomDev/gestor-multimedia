@@ -29,6 +29,8 @@ export interface TableMetadataDialogProps {
   onSaved?: (saved: MetadataCard) => void;
 }
 
+import { normalizeColumnsMeta } from '../../core/contracts/v2Contracts';
+
 function normalizeMetadata(raw: TableMetadataDialogProps['initialMetadata']): MetadataCard {
   if (!raw || typeof raw !== 'object') {
     return { title: '', description: '', tags: [], unit: '', columnsMeta: {}, hasSummaryRows: false };
@@ -39,7 +41,7 @@ function normalizeMetadata(raw: TableMetadataDialogProps['initialMetadata']): Me
     description: typeof card.description === 'string' ? card.description : '',
     tags: Array.isArray(card.tags) ? card.tags.map(String) : [],
     unit: typeof card.unit === 'string' ? card.unit : '',
-    columnsMeta: card.columnsMeta && typeof card.columnsMeta === 'object' ? { ...card.columnsMeta } : {},
+    columnsMeta: normalizeColumnsMeta(card.columnsMeta),
     hasSummaryRows: Boolean(card.hasSummaryRows),
   };
 }

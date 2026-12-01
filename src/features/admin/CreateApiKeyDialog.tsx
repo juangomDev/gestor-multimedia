@@ -108,8 +108,8 @@ export const CreateApiKeyDialog: React.FC<CreateApiKeyDialogProps> = ({
         <Input
           label="Límite por minuto (req/min)"
           type="number"
-          min={10}
-          max={10000}
+          min={1}
+          max={100000}
           mono
           value={rateLimit}
           onChange={(e) => setRateLimit(e.target.value)}

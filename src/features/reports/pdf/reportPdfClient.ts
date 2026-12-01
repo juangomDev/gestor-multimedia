@@ -1,34 +1,48 @@
 import type { FormAnalyticalReport } from '../../../types/reports';
+import { resolveAppAssetUrl } from '../../../core/config/routerBase';
 import { triggerBlobDownload } from '../../forms/formHelpers';
 import { buildReportPdfFilename } from '../reportFormatters';
 import type { BuildFormReportPdfOptions } from './buildFormReportPdf';
 import type { ReportPdfLogoAsset } from './pdfPrimitives';
 
-let cachedLogoPromise: Promise<ReportPdfLogoAsset | null> | null = null;
+let cachedLogoAsset: ReportPdfLogoAsset | null = null;
+let inflightLogoPromise: Promise<ReportPdfLogoAsset | null> | null = null;
 
 async function loadOptionalLogoAsset(): Promise<ReportPdfLogoAsset | null> {
-  const logoUrl = (import.meta.env?.VITE_REPORT_LOGO_URL as string | undefined)?.trim();
-  if (!logoUrl) return null;
+  const rawUrl = (import.meta.env?.VITE_REPORT_LOGO_URL as string | undefined)?.trim();
+  if (!rawUrl) return null;
+  if (cachedLogoAsset) return cachedLogoAsset;
 
-  if (!cachedLogoPromise) {
-    cachedLogoPromise = (async () => {
+  const logoUrl = resolveAppAssetUrl(rawUrl, import.meta.env?.BASE_URL);
+  if (!inflightLogoPromise) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8_000);
+    inflightLogoPromise = (async () => {
       try {
-        const res = await fetch(logoUrl);
+        const res = await fetch(logoUrl, { signal: controller.signal });
         if (!res.ok) return null;
         const contentType = res.headers.get('content-type') || '';
-        const format: 'PNG' | 'JPEG' = contentType.includes('jpeg') || contentType.includes('jpg') ? 'JPEG' : 'PNG';
+        const format: 'PNG' | 'JPEG' =
+          contentType.includes('jpeg') || contentType.includes('jpg') ? 'JPEG' : 'PNG';
         const buf = await res.arrayBuffer();
         const bytes = new Uint8Array(buf);
         let binary = '';
         for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-        const b64 = btoa(binary);
-        return { data: `data:image/${format.toLowerCase()};base64,${b64}`, format };
+        const asset: ReportPdfLogoAsset = {
+          data: `data:image/${format.toLowerCase()};base64,${btoa(binary)}`,
+          format,
+        };
+        cachedLogoAsset = asset;
+        return asset;
       } catch {
         return null;
+      } finally {
+        clearTimeout(timer);
+        inflightLogoPromise = null;
       }
     })();
   }
-  return cachedLogoPromise;
+  return inflightLogoPromise;
 }
 
 /**

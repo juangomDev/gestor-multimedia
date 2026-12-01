@@ -6,7 +6,7 @@ import { AuthProvider } from './AuthContext';
 import { useAuth } from './useAuth';
 import { authService } from '../services/authService';
 import { apiClient, ApiError } from '../services/apiClient';
-import { storageService, STORAGE_KEYS } from '../services/storageService';
+import { storageService } from '../services/storageService';
 
 const TestConsumer: React.FC = () => {
   const { user, isAuthenticated, isAdmin, login, logout } = useAuth();
@@ -89,10 +89,12 @@ describe('AuthContext', () => {
     expect(screen.getByTestId('user-name')).toHaveTextContent('server_name');
   });
 
-  it('purga la caché de QueryClient al cerrar sesión y al recibir evento cross-tab storage', async () => {
+  it('purga la caché de QueryClient al cerrar sesión y limpia claves heredadas de localStorage al montar', async () => {
     const queryClient = new QueryClient();
     queryClient.setQueryData(['folders', 'tree'], [{ id: 'priv-folder' }]);
     const clearSpy = vi.spyOn(queryClient, 'clear');
+    localStorage.setItem('boveda_keep_alive_auth', 'legacy-secret');
+    localStorage.setItem('dokploy_auth_session', 'legacy-session');
 
     storageService.resetCache();
     storageService.saveSession({
@@ -116,6 +118,8 @@ describe('AuthContext', () => {
       );
     });
 
+    expect(localStorage.getItem('boveda_keep_alive_auth')).toBeNull();
+    expect(localStorage.getItem('dokploy_auth_session')).toBeNull();
     expect(screen.getByTestId('auth-status')).toHaveTextContent('LOGGED_IN');
 
     await act(async () => {
@@ -124,16 +128,6 @@ describe('AuthContext', () => {
     expect(clearSpy).toHaveBeenCalled();
     expect(queryClient.getQueryData(['folders', 'tree'])).toBeUndefined();
     expect(screen.getByTestId('auth-status')).toHaveTextContent('GUEST');
-
-    // Simular cierre de sesión / cambio en otra pestaña vía evento storage
-    queryClient.setQueryData(['folders', 'tree'], [{ id: 'tab-stale' }]);
-    localStorage.removeItem(STORAGE_KEYS.AUTH_SESSION);
-    await act(async () => {
-      window.dispatchEvent(
-        new StorageEvent('storage', { key: STORAGE_KEYS.AUTH_SESSION, newValue: null })
-      );
-    });
-    expect(queryClient.getQueryData(['folders', 'tree'])).toBeUndefined();
   });
 
   it('ignora un rechazo 401 rezagado de getMe() del montaje cuando ya hubo un login nuevo', async () => {

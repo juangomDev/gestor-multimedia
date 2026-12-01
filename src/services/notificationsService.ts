@@ -24,18 +24,25 @@ export function normalizeNotification(
   raw?: (Partial<NotificationItem> & { isRead?: boolean; metadata?: { formId?: string } }) | null
 ): NotificationItem {
   const safe = raw || {};
+  const rawType = String(safe.type ?? '').toUpperCase();
+  const normalizedType: NotificationItem['type'] =
+    rawType === 'FORM_ENTRY_NEW' ||
+    rawType === 'FORM_NEW_ENTRY' ||
+    rawType === 'FORM_ENTRY_CREATED'
+      ? 'FORM_ENTRY_NEW'
+      : rawType === 'FORM_ENTRY_RESOLVED'
+      ? 'FORM_ENTRY_RESOLVED'
+      : 'SYSTEM';
+
   return {
     id: safe.id || `ntf-${Date.now()}`,
     userId: safe.userId,
-    type:
-      safe.type === 'FORM_ENTRY_NEW' ||
-      safe.type === 'FORM_NEW_ENTRY' ||
-      safe.type === 'FORM_ENTRY_RESOLVED'
-        ? safe.type
-        : 'SYSTEM',
+    type: normalizedType,
     title: safe.title || 'Notificación',
     message: safe.message || '',
     resourceId: safe.resourceId ?? safe.metadata?.formId ?? null,
+    formId: safe.formId ?? safe.metadata?.formId ?? null,
+    folderId: safe.folderId ?? null,
     read: Boolean(safe.read ?? safe.isRead),
     createdAt: safe.createdAt || new Date().toISOString(),
   };

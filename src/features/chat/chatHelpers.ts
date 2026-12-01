@@ -79,7 +79,7 @@ export function isPdfSource(
  * Obtiene la etiqueta legible de una fuente citada (`title`, `tableName`, `pdfName` o `shortCode`).
  */
 export function getSourceDisplayName(source: ChatSource): string {
-  return source.title || source.tableName || source.pdfName || source.shortCode;
+  return source.name || source.title || source.tableName || source.pdfName || source.shortCode;
 }
 
 /**

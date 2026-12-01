@@ -8,6 +8,7 @@ import { useToast } from '../../context/useToast';
 import { useCreateUserMutation } from '../../queries/useAdminQueries';
 import { generateTemporaryPassword, getCreatableRoles } from './userRules';
 import type { Role } from '../../types/auth';
+import { isValidUsername } from '../../core/policies/userRolePolicy';
 import styles from './TeamDialogs.module.css';
 
 /**
@@ -61,12 +62,8 @@ export const CreateUserDialog: React.FC<CreateUserDialogProps> = ({ open, onOpen
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanUser = username.trim();
-    if (cleanUser.length < 3) {
-      setErrorMsg('El nombre de usuario debe tener al menos 3 caracteres.');
-      return;
-    }
-    if (/\s/.test(cleanUser)) {
-      setErrorMsg('El nombre de usuario no puede contener espacios.');
+    if (!isValidUsername(cleanUser)) {
+      setErrorMsg('El usuario debe tener 3-30 caracteres: letras, números, "_" o "-" (sin espacios ni puntos).');
       return;
     }
     if (password.length < 6) {
@@ -121,7 +118,7 @@ export const CreateUserDialog: React.FC<CreateUserDialogProps> = ({ open, onOpen
           label="Nombre de usuario"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
-          placeholder="ej. maria.gomez"
+          placeholder="ej. maria_gomez"
           autoFocus
           required
           mono

@@ -157,7 +157,7 @@ export const ExplorerHeader: React.FC<ExplorerHeaderProps> = ({
             </Button>
           ) : (
             <Tooltip content={createFolderGuard.reason} side="bottom">
-              <span className={styles.tooltipWrap} tabIndex={0}>
+              <span className={styles.tooltipWrap}>
                 <Button
                   variant="secondary"
                   size="sm"

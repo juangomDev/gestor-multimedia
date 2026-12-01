@@ -48,7 +48,7 @@ describe('notificationsService (Módulo 24 — Bandeja In-App, SSE y Suscripcion
       '/api/v1/notifications?page=1&limit=15&unreadOnly=true'
     );
     expect(result.data).toHaveLength(1);
-    expect(result.data[0].type).toBe('FORM_NEW_ENTRY');
+    expect(result.data[0].type).toBe('FORM_ENTRY_NEW');
     expect(result.meta.total).toBe(1);
   });
 

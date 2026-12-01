@@ -107,7 +107,7 @@ describe('TeamPage y UsersDirectoryPanel (Fase 7.1 — RBAC, Colaboradores, Acti
     expect(roleSelect).toHaveValue('COLLABORATOR');
 
     fireEvent.change(screen.getByLabelText('Nombre de usuario'), {
-      target: { value: 'luis.nuevo' },
+      target: { value: 'luis_nuevo' },
     });
     fireEvent.change(screen.getByLabelText('Contraseña inicial'), {
       target: { value: 'ClaveSegura99' },
@@ -116,7 +116,7 @@ describe('TeamPage y UsersDirectoryPanel (Fase 7.1 — RBAC, Colaboradores, Acti
 
     await waitFor(() => {
       expect(createSpy).toHaveBeenCalledWith({
-        username: 'luis.nuevo',
+        username: 'luis_nuevo',
         password: 'ClaveSegura99',
         role: 'COLLABORATOR',
       });

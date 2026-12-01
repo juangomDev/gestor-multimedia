@@ -69,10 +69,9 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
       setReport({ title: `Reporte de ${actionLabel}`, data });
       return;
     }
+    const count = data.processedCount ?? data.successful?.length ?? 0;
     showToast(
-      `${data.successful.length} elemento${data.successful.length === 1 ? '' : 's'} procesado${
-        data.successful.length === 1 ? '' : 's'
-      } correctamente`,
+      `${count} elemento${count === 1 ? '' : 's'} procesado${count === 1 ? '' : 's'} correctamente`,
       'success'
     );
   };

@@ -74,7 +74,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate, inDrawer = false }
 
   const uploadState = resolveContextualUploadState(activeFolder, user?.role, user?.id);
   const isExplorerActive =
-    location.pathname === '/' || location.pathname.startsWith('/folder/');
+    location.pathname === '/' ||
+    location.pathname.startsWith('/folder/') ||
+    location.pathname.startsWith('/tables/');
 
   const initials = (user?.username || 'U').slice(0, 2).toUpperCase();
 
@@ -97,7 +99,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate, inDrawer = false }
       aria-label="Navegación principal"
     >
       <div className={styles.brandRow}>
-        <NavLink to="/" className={styles.brandLink} onClick={onNavigate}>
+        <NavLink to="/" end className={styles.brandLink} onClick={onNavigate}>
           <span className={styles.brandMark} aria-hidden="true">
             <Archive size={14} />
           </span>
@@ -129,7 +131,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate, inDrawer = false }
           </Button>
         ) : (
           <Tooltip content={uploadState.disabledTooltip} side="right">
-            <span className={styles.tooltipWrap} tabIndex={0}>
+            <span className={styles.tooltipWrap}>
               <Button
                 variant="primary"
                 fullWidth
@@ -166,6 +168,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate, inDrawer = false }
 
           <NavLink
             to="/"
+            end
             onClick={onNavigate}
             className={`${styles.navLink} ${isExplorerActive ? styles.navLinkActive : ''}`}
           >

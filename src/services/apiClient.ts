@@ -149,6 +149,10 @@ export class ApiClient {
           !_retry &&
           !this.isAuthRoute(path)
         ) {
+          if (apiError.code === 'SESSION_REVOKED') {
+            this.refreshQueue.forceUnauthorized();
+            throw apiError;
+          }
           const latestToken = storageService.getToken();
           if (latestToken && requestToken && latestToken !== requestToken) {
             return this.request<T>(path, { ...options, _retry: true });
@@ -254,6 +258,10 @@ export class ApiClient {
           !_retry &&
           !this.isAuthRoute(path)
         ) {
+          if (apiError.code === 'SESSION_REVOKED') {
+            this.refreshQueue.forceUnauthorized();
+            throw apiError;
+          }
           const latestToken = storageService.getToken();
           if (latestToken && requestToken && latestToken !== requestToken) {
             return this.download(path, defaultFilename, { ...options, _retry: true });

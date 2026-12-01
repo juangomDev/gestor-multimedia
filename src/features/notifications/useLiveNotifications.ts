@@ -43,7 +43,7 @@ function prependNotificationToCache(
  * y reconcilia la bandeja tras recuperarse de una desconexión. Debe montarse una única vez en el App Shell.
  */
 export function useLiveNotifications(): void {
-  const { isAuthenticated, token } = useAuth();
+  const { isAuthenticated } = useAuth();
   const { showToast } = useToast();
   const queryClient = useQueryClient();
 
@@ -62,7 +62,7 @@ export function useLiveNotifications(): void {
     });
   }, []);
 
-  const shouldConnect = Boolean(isAuthenticated && token);
+  const shouldConnect = Boolean(isAuthenticated);
 
   useEffect(() => {
     seenIdsRef.current.clear();
@@ -94,9 +94,10 @@ export function useLiveNotifications(): void {
         }
 
         const cachedLists = queryClient.getQueriesData<NotificationsPaginatedResponse>({
-          queryKey: ['notifications', 'list'],
+          queryKey: queryKeys.notifications.all,
         });
         cachedLists.forEach(([key, data]) => {
+          if (!data || !Array.isArray(data.data)) return;
           const params = Array.isArray(key) ? (key[2] as FetchNotificationsParams | undefined) : undefined;
           const updated = prependNotificationToCache(data, notification, params);
           if (updated && updated !== data) {
@@ -105,6 +106,7 @@ export function useLiveNotifications(): void {
         });
 
         if (typeof notification.type === 'string' && notification.type.startsWith('FORM_')) {
+          void queryClient.invalidateQueries({ queryKey: queryKeys.forms.all });
           void queryClient.invalidateQueries({ queryKey: queryKeys.forms.reportsAll });
         }
 
@@ -118,5 +120,5 @@ export function useLiveNotifications(): void {
     return () => {
       handle.disconnect();
     };
-  }, [shouldConnect, token, serverVersion, queryClient]);
+  }, [shouldConnect, serverVersion, queryClient]);
 }

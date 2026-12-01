@@ -141,7 +141,16 @@ export const ResolveEntryDialog: React.FC<ResolveEntryDialogProps> = ({
   const handleDispatch = async () => {
     try {
       const result = await dispatchMutation.mutateAsync(entry.id);
-      showToast(`Webhook enviado correctamente hacia ${result.targetUrl}.`, 'success');
+      if (!result.dispatched) {
+        showToast(
+          result.error ||
+            `El destino webhook rechazó la entrega${result.statusCode ? ` (HTTP ${result.statusCode})` : ''}.`,
+          'error'
+        );
+        return;
+      }
+      const target = result.targetUrl || form.externalTargetUrl || 'el destino configurado';
+      showToast(`Webhook enviado correctamente hacia ${target}.`, 'success');
     } catch (err: unknown) {
       const detail = (err as { detail?: string })?.detail;
       showToast(detail || 'Error al despachar el webhook externo.', 'error');
@@ -200,6 +209,7 @@ export const ResolveEntryDialog: React.FC<ResolveEntryDialogProps> = ({
           <SealedEntryDetails
             form={form}
             entry={entry}
+            canDispatch={canResolve}
             isDispatching={dispatchMutation.isPending}
             onDispatch={() => void handleDispatch()}
           />

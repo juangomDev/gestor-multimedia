@@ -33,12 +33,17 @@ export interface OpenTableEntryTarget {
 
 /**
  * Determina si los metadatos de una tabla corresponden a una Tabla Abierta vinculada
- * a un Formulario Dinámico (`metadataCard.tags` incluye `'form'`).
+ * a un Formulario Dinámico (v2: `isFormLiveTable && sourceFormId`; v1 fallback: `tags` incluye `'form'`).
  */
 export function isFormOpenTableMetadata(
   metadataCard: MetadataCard | Record<string, unknown> | null | undefined
 ): boolean {
-  const tags = metadataCard && 'tags' in metadataCard ? metadataCard.tags : undefined;
+  if (!metadataCard || typeof metadataCard !== 'object') return false;
+  const record = metadataCard as Record<string, unknown>;
+  if (record.isFormLiveTable === true && typeof record.sourceFormId === 'string' && record.sourceFormId.trim()) {
+    return true;
+  }
+  const tags = record.tags;
   if (!Array.isArray(tags)) return false;
   return tags.some((tag) => String(tag).trim().toLowerCase() === 'form');
 }

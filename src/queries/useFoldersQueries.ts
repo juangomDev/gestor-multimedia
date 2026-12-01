@@ -31,7 +31,7 @@ export function useFolderSharesQuery(
 ) {
   return useQuery({
     queryKey: queryKeys.folders.shares(folderId || ''),
-    queryFn: () => foldersService.listShares(folderId!),
+    queryFn: () => foldersService.listSharesWithMeta(folderId!),
     enabled: Boolean(folderId) && enabled,
   });
 }

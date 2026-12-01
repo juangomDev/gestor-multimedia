@@ -147,12 +147,22 @@ export const TableDynamicFilterBar: React.FC<TableDynamicFilterBarProps> = ({
             data-testid="filter-column-select"
           >
             {allColumns.map((col) => {
-              const meta = columnsMeta?.[col];
-              const isAlias = meta && /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(meta.trim()) && meta.trim() !== col;
+              const rawMeta = (columnsMeta as Record<string, unknown> | undefined)?.[col];
+              const meta =
+                typeof rawMeta === 'string'
+                  ? rawMeta.trim()
+                  : rawMeta && typeof rawMeta === 'object'
+                  ? String(
+                      (rawMeta as { label?: string; description?: string }).label ??
+                        (rawMeta as { label?: string; description?: string }).description ??
+                        ''
+                    ).trim()
+                  : '';
+              const isAlias = Boolean(meta && /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(meta) && meta !== col);
               return (
                 <React.Fragment key={col}>
-                  <option value={col}>{isAlias ? `${col} (alias: ${meta.trim()})` : col}</option>
-                  {isAlias ? <option value={meta.trim()}>{`${meta.trim()} → ${col}`}</option> : null}
+                  <option value={col}>{isAlias ? `${col} (alias: ${meta})` : col}</option>
+                  {isAlias ? <option value={meta}>{`${meta} → ${col}`}</option> : null}
                 </React.Fragment>
               );
             })}

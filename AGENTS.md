@@ -1,71 +1,49 @@
-# Reglas de Ingeniería y Arquitectura — Gestor Multimedia (v2)
+# AGENTS.md — Gestor Multimedia v3 (`boveda`)
 
-Este documento define las reglas obligatorias y la arquitectura oficial del proyecto `gestor-multimedia` (v2 — "Archivo Editorial"). Deben cumplirse estrictamente en cada cambio, refactorización o nueva funcionalidad.
+Guía operativa y de gobierno arquitectónico para agentes de IA y desarrolladores que trabajen en `gestor-multimedia`.
 
----
+## 1. Identidad y Arquitectura
 
-## 1. Reglas Inquebrantables de Ingeniería
+`gestor-multimedia` es una SPA React 19 + TypeScript 7 + Vite 8 + React Router v7 + TanStack Query v5 alineada **1:1** con `monolith-backend` v2.
 
-### 1.1. Integridad y Calidad de la Suite de Tests
-- **No se puede debilitar la cobertura real ni eliminar aserciones que protejan comportamiento vigente.**
-- Los tests existentes pueden actualizarse, consolidarse o retirarse únicamente cuando:
-  1. Validaban un **contrato OpenAPI desalineado** que acaba de corregirse contra `monolith-backend`.
-  2. Cubrían **código muerto o legacy de v1** eliminado del código de producción.
-  3. Se **consolidan micro-suites redundantes** en archivos cohesivos (`<= 300` líneas) preservando íntegra la cobertura funcional.
-- Toda corrección de bug o nueva funcionalidad debe incluir pruebas que reproduzcan el escenario real.
+### Capas y Fronteras Modulares
+- **`src/core/`** (capa pura de dominio/infraestructura — **0 imports de React, `features/`, `components/` o `context/`**):
+  - `src/core/config/`: resolución normalizada de `VITE_BASE_PATH` (`/boveda/`) y `VITE_API_BASE_URL` (sin recortar nunca `/api/v1`).
+  - `src/core/auth/`: `sessionStore.ts` (única fuente de verdad para `accessToken` en `sessionStorage`, `apiBaseUrl` en `localStorage`, limpieza de claves heredadas).
+  - `src/core/contracts/`: validadores **Zod** en runtime (`mediaContracts.ts`, `workflowContracts.ts`, `v2Contracts.ts`) para contratos v2 (`GET /health`, `POST /*/bulk-*`, `columnsMeta`, `shares + aiManagerTarget`, `PDF ?format=text`, `dispatch`, `chat/ask`, `notifications`).
+  - `src/core/policies/`: espejos 1:1 de las políticas RBAC del backend (`folderAccessPolicy.ts`, `formAccessPolicy.ts`, `userRolePolicy.ts`).
+  - `src/core/http/`: helpers de parseo Zod con contexto (`zodParse.ts`).
+- **`src/services/`**: clientes HTTP sobre `apiClient.ts` y `notificationsStream.ts`.
+- **`src/queries/`**: hooks de TanStack Query v5 con invalidación coordinada (`queryKeys.ts`).
+- **`src/features/`**: módulos de pantalla (`auth`, `shell`, `explorer`, `images`, `data-studio`, `pdfs`, `forms`, `reports`, `chat`, `notifications`, `team`, `admin`).
+- **`src/components/ui/`**: primitivas editoriales accesibles (`Button.tsx`, `buttonClasses.ts`, `Dialog.tsx`, `ProblemAlert.tsx`, etc.).
 
-### 1.2. Documentación Simultánea
-- **Cada nueva función, método, hook, interfaz exportada o componente debe documentarse a la par que se crea.**
-- Utilizar comentarios **TSDoc / JSDoc** (`/** ... */`) claros y concisos explicando propósito, parámetros y valor de retorno.
+## 2. Reglas Innegociables
 
-### 1.3. Límite Estricto Anti-"Archivos Dios" (Máximo 300 Líneas)
-- **Ningún archivo de código fuente manual debe superar las 300 líneas.** (Se excluye únicamente `src/types/api.generated.ts` por ser autogenerado por OpenAPI).
-- Si un archivo se acerca o supera las **300 líneas**, debe dividirse inmediatamente en subcomponentes, hooks o módulos auxiliares más pequeños.
+1. **Seguridad Zero-Secret (HTTP/HTTPS):**
+   - **PROHIBIDO** guardar contraseñas, `refreshToken` o secretos en `localStorage` o `sessionStorage`.
+   - `accessToken` (JWT 15 min) reside **exclusivamente en `sessionStorage`** (`boveda_session_v3`).
+   - En despliegue HTTP (`http://divulgacion.ine.gob.ve/boveda`), la sesión expira limpiamente al vencer el token (15 min) o ante `401 SESSION_REVOKED` / cambio de contraseña (`PATCH /api/v1/auth/password`).
+2. **Subruta `/boveda` y Prefijo `/api/v1`:**
+   - La app se sirve bajo `VITE_BASE_PATH=/boveda/` en desarrollo y producción.
+   - `routerBase.ts` normaliza `basename="/boveda"` (sin barra final para React Router v7) y `vite.config.ts` redirige `/boveda` -> `/boveda/`.
+   - **NUNCA** recortar `/api/v1` en `cleanBaseUrl` ni `setApiBaseUrl` (producción monta el backend en `/api/v1`).
+3. **Límite estricto `<= 300` LOC:**
+   - Ningún archivo manual de producción en `src/` puede superar las **300 líneas**. Verificado automáticamente en `tests/architecture/boundaries.test.ts`.
+4. **Accesibilidad HTML5 & A11y:**
+   - **PROHIBIDO** anidar `<Link><Button>` o `<a><Button>`. Usa `className={buttonClasses(...)}` de `src/components/ui/buttonClasses.ts`.
+   - Mantener `npm run lint` (`oxlint` con `jsx-a11y` y `react/exhaustive-deps`) en **0 warnings / 0 errors**.
+5. **Políticas RBAC 1:1:**
+   - Toda verificación de permisos en UI debe delegar a `src/core/policies/` (ej. solo `CONTAINER` admite subcarpetas, solo `isSystem` es inmutable, solo dueño `MANAGER` del árbol o `ADMIN` elimina formularios/entradas).
 
-### 1.4. Cero Sobreingeniería (Principio YAGNI — *You Aren't Gonna Need It*)
-- **Si algo aún no se necesita, no se implementa.**
-- Prohibido crear capas abstractas especulativas, archivos barrel gigantes que degraden el tree-shaking, estilos inline repetitivos (`style={{}}`) o código "por si acaso".
+## 3. Verificación Obligatoria Antes de Cerrar Cambios
 
-### 1.5. Disciplina de Interfaz y Rendimiento React
-- **Sistema de diseño "Archivo Editorial":** todos los componentes usan tokens semánticos de `src/styles/tokens.css` (Modo Claro y Modo Oscuro), primitivas accesibles de `src/components/ui/` (construidas sobre `@radix-ui/react-*`), cero colores hex hardcodeados en `.tsx` y cero `transition: all` (animar únicamente `transform` y `opacity`, respetando `prefers-reduced-motion`).
-- **Rendimiento React:** usar `React.lazy` + `Suspense` en vistas secundarias y visores pesados, `@tanstack/react-query` sin waterfalls (`Promise.all`), cero lecturas de entidades de negocio en `localStorage` durante render y `useDeferredValue` / `content-visibility: auto` en listados largos.
-
----
-
-## 2. Arquitectura del Proyecto v2 (Feature-Sliced Pragmatic Layers)
-
-```plaintext
-src/
-├── types/                  # Contratos OpenAPI 3.1 (api.generated.ts) y tipos por dominio
-├── styles/                 # tokens.css (Claro/Oscuro), reset.css, motion.css
-├── services/               # Clientes HTTP puros sin estado contra monolith-backend (75 endpoints)
-│   ├── http/               # Helpers de apiClient (RFC 7807, cola refresh 401)
-│   ├── apiClient.ts        # Transporte HTTP Bearer JWT + credentials: 'include'
-│   ├── notificationsStream.ts # Cliente SSE fetch + ReadableStream con Authorization: Bearer
-│   ├── storageService.ts   # Caché Map + localStorage solo para sesión, URL API, tema y viewMode
-│   └── *Service.ts         # auth, users, folders, images, tables (.json), pdfs, forms, chat (usedAi), notifications, bulk, audit, apiKeys, storageStats, health
-├── queries/                # queryClient, queryKeys y hooks de TanStack Query por dominio
-├── context/                # Estado transversal mínimo (ThemeContext, AuthContext, ToastContext)
-├── components/
-│   └── ui/                 # Primitivas reutilizables (< 200 LOC c/u) sobre @radix-ui/react-*
-├── features/               # Módulos funcionales v2 (vistas lazy + subcomponentes + CSS Modules)
-│   ├── auth/               # Login real (sin fallback offline) + cambio de URL de servidor
-│   ├── shell/              # AppLayout, Sidebar 228px contextual, CommandPalette (⌘K + shortCode)
-│   ├── explorer/           # Explorador unificado (/ solo carpetas, /folder/:id 3 niveles, Bulk, Shares)
-│   ├── images/             # ImageInspector (lazy) y mutaciones
-│   ├── data-studio/        # DataStudioPage (/tables/:shortCode, lazy), DataGrid, TableMetadataDialog
-│   ├── pdfs/               # PdfViewerDialog (lazy, binario + ?format=text), PdfMetadataDialog
-│   ├── forms/              # FormInboxPage (/folder/:folderId/forms/:formId, lazy), Write-Once
-│   ├── notifications/      # NotificationBell + Popover SSE en vivo
-│   ├── chat/               # DataChatPage (/chat, lazy, badge usedAi, citas, Widget Público)
-│   ├── team/               # TeamPage (/team, lazy, MANAGER y ADMIN)
-│   └── admin/              # AdminPage (/admin/*, lazy, exclusivo ADMIN)
-├── router.tsx              # BrowserRouter + guardas de sesión y rol + React.lazy
-└── utils/                  # Funciones puras (formatters, clipboard)
+```bash
+npm run lint
+npm test
+npm run test:contract
+npm run typecheck:tests
+npm run build
 ```
 
-### Responsabilidades por Capa
-1. **`src/services/`:** Comunicación HTTP/SSE pura con `monolith-backend` usando contratos OpenAPI 3.1 y `apiClient`, sin guardar entidades de negocio en `localStorage`.
-2. **`src/queries/`:** Caché de servidor, deduplicación, invalidación y actualizaciones optimistas mediante `@tanstack/react-query`.
-3. **`src/components/ui/`:** Primitivas accesibles de diseño "Archivo Editorial" (importación directa por archivo, sin barrel).
-4. **`src/features/<dominio>/`:** Pantallas, modales y subcomponentes de cada dominio (< 300 líneas c/u) conectados a `src/queries/` y `src/components/ui/`.
+Ver también las reglas específicas en `.agents/rules/`.

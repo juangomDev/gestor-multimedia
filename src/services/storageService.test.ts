@@ -20,10 +20,7 @@ describe('storageService (v2 — caché Map sin entidades de negocio)', () => {
 
     it('re-reads localStorage after resetCache()', () => {
       storageService.setApiBaseUrl('https://first.test');
-      localStorage.setItem(
-        'dokploy_config',
-        JSON.stringify({ baseUrl: 'https://second.test' })
-      );
+      localStorage.setItem('boveda_api_base_url', 'https://second.test');
       expect(storageService.getApiBaseUrl()).toBe('https://first.test');
       storageService.resetCache();
       expect(storageService.getApiBaseUrl()).toBe('https://second.test');

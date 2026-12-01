@@ -1,15 +1,8 @@
 import React from 'react';
 import styles from './Button.module.css';
+import { buttonClasses, type UiButtonSize, type UiButtonVariant } from './buttonClasses';
 
-/**
- * Variantes visuales disponibles para el botón editorial.
- */
-export type UiButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
-
-/**
- * Escala de tamaños del botón editorial.
- */
-export type UiButtonSize = 'sm' | 'md' | 'icon';
+export type { UiButtonSize, UiButtonVariant };
 
 /**
  * Propiedades del botón editorial reutilizable (`Button`).
@@ -50,16 +43,7 @@ export const Button: React.FC<UiButtonProps> = ({
   ...rest
 }) => {
   const hasLeadingIcon = Boolean(icon || loading) && size !== 'icon';
-  const classes = [
-    styles.button,
-    styles[variant],
-    styles[size],
-    hasLeadingIcon ? styles.hasIconLeft : '',
-    fullWidth ? styles.fullWidth : '',
-    className ?? '',
-  ]
-    .filter(Boolean)
-    .join(' ');
+  const classes = buttonClasses({ variant, size, hasLeadingIcon, fullWidth, className });
 
   return (
     <button

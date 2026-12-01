@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { TimelineBucket } from '../../types/reports';
 import { formatCount } from './reportFormatters';
-import styles from './ReportsPages.module.css';
+import styles from './ReportsCharts.module.css';
 
 export interface ReportTimelineChartProps {
   buckets: TimelineBucket[];

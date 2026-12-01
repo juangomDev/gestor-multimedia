@@ -1,12 +1,5 @@
 import { apiClient } from './apiClient';
 import { storageService } from './storageService';
-import {
-  clearKeepAliveCredentials,
-  getRememberMePreference,
-  readKeepAliveCredentials,
-  saveKeepAliveCredentials,
-  saveRememberedUsername,
-} from './auth/sessionKeepAliveStorage';
 import type {
   LoginCredentials,
   UserSession,
@@ -17,20 +10,14 @@ import type {
   LogoutResponse,
 } from '../types/auth';
 
-type RawLoginResponse = Partial<UserSession> & { accessToken?: string; refreshToken?: string };
+type RawLoginResponse = Partial<UserSession> & { accessToken?: string };
 
 /**
- * Servicio de autenticación 100% real contra `monolith-backend`
- * (login, refresh HttpOnly, perfil `/me`, cambio de contraseña y logout).
+ * Servicio de autenticación 100 % real contra `monolith-backend` v2.
+ * Guarda únicamente `{ token, user }` en `sessionStorage` (cero contraseñas, cero `refreshToken` en JS).
  */
 export class AuthService {
-  /**
-   * Inicia sesión con `POST /api/v1/auth/login` y persiste la sesión JWT real devuelta.
-   * Normaliza `token` o `accessToken` según versión de respuesta del backend.
-   *
-   * @param credentials Usuario y contraseña reales.
-   * @returns Sesión autenticada con JWT y perfil de usuario.
-   */
+  /** Inicia sesión con `POST /api/v1/auth/login` y persiste la sesión efímera en `sessionStorage`. */
   async login(credentials: LoginCredentials): Promise<UserSession> {
     const raw = await apiClient.post<RawLoginResponse>('/api/v1/auth/login', credentials, {
       skipAuth: true,
@@ -42,37 +29,17 @@ export class AuthService {
       throw new Error('Respuesta de autenticación inválida del servidor');
     }
 
-    const session: UserSession = {
-      token,
-      ...(raw.refreshToken ? { refreshToken: raw.refreshToken } : {}),
-      user: raw.user,
-    };
-    const remember = getRememberMePreference();
-    saveRememberedUsername(credentials.username, remember);
-    if (remember) {
-      saveKeepAliveCredentials(credentials);
-    } else {
-      clearKeepAliveCredentials();
-    }
+    const session: UserSession = { token, user: raw.user };
     storageService.saveSession(session);
     return session;
   }
 
-  /**
-   * Crea un usuario respetando la jerarquía RBAC (`POST /api/v1/users`).
-   *
-   * @param input Credenciales y rol del nuevo usuario.
-   * @returns Usuario registrado en PostgreSQL.
-   */
+  /** Crea un usuario respetando la jerarquía RBAC (`POST /api/v1/users`). */
   async createUser(input: CreateUserInput): Promise<{ user: User }> {
     return apiClient.post<{ user: User }>('/api/v1/users', input);
   }
 
-  /**
-   * Obtiene el perfil autenticado actual con `GET /api/v1/auth/me` y sincroniza el usuario en sesión.
-   *
-   * @returns Perfil del usuario en sesión.
-   */
+  /** Obtiene el perfil autenticado actual (`GET /api/v1/auth/me`) y sincroniza el usuario en sesión. */
   async getMe(): Promise<{ user: User }> {
     const res = await apiClient.get<{ user: User }>('/api/v1/auth/me');
     if (res.user) {
@@ -83,69 +50,39 @@ export class AuthService {
 
   /**
    * Cambia la contraseña del usuario autenticado (`PATCH /api/v1/auth/password`).
-   *
-   * @param input Contraseña actual y nueva contraseña.
-   * @returns Confirmación del servidor.
+   * En backend v2 esta operación revoca todas las sesiones y limpia la cookie `refreshToken`.
    */
   async changePassword(input: ChangePasswordInput): Promise<ChangePasswordResponse> {
-    const res = await apiClient.patch<ChangePasswordResponse>('/api/v1/auth/password', input);
-    const stored = readKeepAliveCredentials();
-    if (stored) {
-      saveKeepAliveCredentials({ username: stored.username, password: input.newPassword });
-    }
-    return res;
+    return apiClient.patch<ChangePasswordResponse>('/api/v1/auth/password', input);
   }
 
-  /**
-   * Cierra la sesión en el backend (`POST /api/v1/auth/logout`) y limpia el almacenamiento local
-   * y las credenciales de auto-renovación para que la sesión no se reabra sola.
-   */
+  /** Cierra la sesión en el backend (`POST /api/v1/auth/logout`) y limpia `sessionStorage`. */
   async logout(): Promise<void> {
     const token = storageService.getToken();
-    clearKeepAliveCredentials();
     storageService.saveSession(null);
 
     if (token) {
       try {
-        await apiClient.post<LogoutResponse>(
-          '/api/v1/auth/logout',
-          undefined,
-          {
-            credentials: 'include',
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        await apiClient.post<LogoutResponse>('/api/v1/auth/logout', undefined, {
+          credentials: 'include',
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
       } catch (err) {
         console.warn('Server logout failed or offline:', err);
       }
     }
   }
 
-  /**
-   * Recupera la sesión persistida actual.
-   *
-   * @returns Sesión almacenada o `null`.
-   */
   getSession(): UserSession | null {
     return storageService.getSession();
   }
 
-  /**
-   * Indica si existe un token JWT almacenado localmente.
-   *
-   * @returns `true` cuando existe access token en sesión.
-   */
   isAuthenticated(): boolean {
     return Boolean(storageService.getToken());
   }
 
-  /**
-   * Indica si el usuario en sesión tiene rol `ADMIN`.
-   *
-   * @returns `true` si el rol actual es `ADMIN`.
-   */
   isAdmin(): boolean {
     return this.getSession()?.user?.role === 'ADMIN';
   }

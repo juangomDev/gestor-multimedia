@@ -1,6 +1,6 @@
 import React from 'react';
 import { formatCount, formatPct } from './reportFormatters';
-import styles from './ReportsPages.module.css';
+import styles from './ReportsCharts.module.css';
 
 export interface HorizontalBarItem {
   key: string;

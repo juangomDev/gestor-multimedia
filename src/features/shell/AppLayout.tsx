@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useCallback, useMemo, useRef, useState } from 'react';
-import { Outlet, useLocation, useParams } from 'react-router';
+import { Outlet, useLocation, useMatch, useParams } from 'react-router';
 import { useFolderTreeQuery } from '../../queries/useFoldersQueries';
 import { flattenFolderTree } from '../../services/foldersService';
 import { useToast } from '../../context/useToast';
@@ -10,6 +10,7 @@ import { ShellContext, type ShortCodePreviewRequest } from './shellContextDef';
 import { Sidebar } from './Sidebar';
 import { MobileDrawer } from './MobileDrawer';
 import { CommandPalette } from './CommandPalette';
+import { RouteSkeleton } from './RouteSkeleton';
 import styles from './AppLayout.module.css';
 
 const LazyImageInspectorDialog = lazy(
@@ -40,10 +41,8 @@ export const AppLayout: React.FC = () => {
     [folderTreeQuery.data]
   );
 
-  const isExplorerFolderRoute =
-    Boolean(folderId) &&
-    location.pathname.startsWith('/folder/') &&
-    !location.pathname.includes('/forms/');
+  const folderRouteMatch = useMatch('/folder/:folderId');
+  const isExplorerFolderRoute = Boolean(folderId && folderRouteMatch);
 
   const activeFolder = useMemo(() => {
     if (!folderId || !isExplorerFolderRoute) return null;
@@ -114,7 +113,7 @@ export const AppLayout: React.FC = () => {
         />
 
         {activePreview?.type === 'image' ? (
-          <Suspense fallback={null}>
+          <Suspense fallback={<RouteSkeleton label="Cargando visor de imagen..." />}>
             <LazyImageInspectorDialog
               open={true}
               onOpenChange={(open) => {
@@ -128,7 +127,7 @@ export const AppLayout: React.FC = () => {
         ) : null}
 
         {activePreview?.type === 'pdf' ? (
-          <Suspense fallback={null}>
+          <Suspense fallback={<RouteSkeleton label="Cargando visor PDF..." />}>
             <LazyPdfViewerDialog
               open={true}
               onOpenChange={(open) => {

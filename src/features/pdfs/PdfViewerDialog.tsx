@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Download, Pencil, RefreshCw, Tags } from 'lucide-react';
 import { Dialog } from '../../components/ui/Dialog';
 import { Button } from '../../components/ui/Button';
+import { buttonClasses } from '../../components/ui/buttonClasses';
 import { Badge } from '../../components/ui/Badge';
 import { ShortCodeChip } from '../../components/ui/ShortCodeChip';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/Tabs';
@@ -124,10 +125,14 @@ export const PdfViewerDialog: React.FC<PdfViewerDialogProps> = ({
           </div>
 
           <div className={styles.actionsCluster}>
-            <a href={downloadUrl} target="_blank" rel="noreferrer">
-              <Button variant="secondary" size="sm" icon={<Download size={14} />}>
-                Descargar PDF
-              </Button>
+            <a
+              href={downloadUrl}
+              target="_blank"
+              rel="noreferrer"
+              className={buttonClasses({ variant: 'secondary', size: 'sm', hasLeadingIcon: true })}
+            >
+              <Download size={14} aria-hidden="true" />
+              <span>Descargar PDF</span>
             </a>
 
             {canMutate ? (

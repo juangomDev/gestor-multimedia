@@ -167,9 +167,7 @@ export const HotSwapAssetDialog: React.FC<HotSwapAssetDialogProps> = ({
           <ShortCodeChip prefix={PREFIX_MAP[kind]} shortCode={shortCode} copyValue={canonicalUrl} />
         </div>
 
-        <label
-          htmlFor={inputId}
-          className={`${styles.dropzone} ${isDragOver ? styles.dropzoneActive : ''}`}
+        <div
           onDragOver={(e) => {
             e.preventDefault();
             setIsDragOver(true);
@@ -180,6 +178,10 @@ export const HotSwapAssetDialog: React.FC<HotSwapAssetDialogProps> = ({
             setIsDragOver(false);
             validateAndPick(e.dataTransfer.files?.[0]);
           }}
+        >
+        <label
+          htmlFor={inputId}
+          className={`${styles.dropzone} ${isDragOver ? styles.dropzoneActive : ''}`}
         >
           <input
             ref={fileInputRef}
@@ -196,6 +198,7 @@ export const HotSwapAssetDialog: React.FC<HotSwapAssetDialogProps> = ({
             Formatos aceptados: {constraints.formatsLabel} · Máximo {constraints.maxSizeLabel}
           </span>
         </label>
+        </div>
 
         {selectedFile ? (
           <div className={styles.selectedFile} data-testid="hotswap-selected-file">

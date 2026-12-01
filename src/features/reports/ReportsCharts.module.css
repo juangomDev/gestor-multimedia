@@ -1,0 +1,116 @@
+.chartWrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.chartSvg {
+  display: block;
+  width: 100%;
+  min-width: 440px;
+  height: auto;
+}
+
+.barsList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.barRow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.barRowHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.barLabel {
+  font-weight: 600;
+  color: var(--ink-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.barMetric {
+  font-family: var(--font-code);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.barTrack {
+  display: flex;
+  height: 8px;
+  width: 100%;
+  border-radius: var(--radius-pill);
+  background-color: var(--paper-well);
+  overflow: hidden;
+}
+
+.barSegAccent {
+  height: 100%;
+  background-color: var(--accent-ink);
+}
+
+.barSegOk {
+  height: 100%;
+  background-color: var(--status-ok);
+}
+
+.barSegDanger {
+  height: 100%;
+  background-color: var(--status-danger);
+}
+
+.barSegWarn {
+  height: 100%;
+  background-color: var(--status-warn);
+}
+
+.sectionSub {
+  margin: 2px 0 0;
+  font-size: var(--text-xs);
+  color: var(--ink-tertiary);
+}
+
+.legendRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendSwatchRec {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background-color: var(--accent-ink);
+}
+
+.legendSwatchRes {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background-color: var(--status-ok);
+}
+
+.legendSwatchInv {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background-color: var(--status-danger);
+}

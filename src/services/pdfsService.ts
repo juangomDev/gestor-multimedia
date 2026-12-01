@@ -1,6 +1,7 @@
 import { apiClient } from './apiClient';
 import { storageService } from './storageService';
 import { buildPublicAssetUrl, buildVersionedAssetUrl } from '../utils/formatters';
+import { parsePdfTextArtifact } from '../core/contracts/v2Contracts';
 import type { PdfItem, PdfMetadataCard } from '../types/media';
 
 /**
@@ -253,7 +254,8 @@ export class PdfsService {
   ): Promise<PdfExtractedTextResponse> {
     const encoded = encodeURIComponent(shortCode);
     const path = page ? `/p/${encoded}?format=text&page=${page}` : `/p/${encoded}?format=text`;
-    return apiClient.get<PdfExtractedTextResponse>(path, { skipAuth: true });
+    const raw = await apiClient.get<unknown>(path, { skipAuth: true });
+    return parsePdfTextArtifact(raw) as unknown as PdfExtractedTextResponse;
   }
 }
 

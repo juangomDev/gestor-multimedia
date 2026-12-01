@@ -142,7 +142,15 @@ export const DataGrid: React.FC<DataGridProps> = React.memo(({
                 <th className={styles.thIndex}>#</th>
                 {columns.map((col) => {
                   const isSorted = sortCol === col;
-                  const description = columnsMeta?.[col];
+                  const rawDesc = (columnsMeta as Record<string, unknown> | undefined)?.[col];
+                  const description =
+                    typeof rawDesc === 'string'
+                      ? rawDesc
+                      : rawDesc && typeof rawDesc === 'object'
+                      ? ((rawDesc as { label?: string; description?: string }).label ??
+                        (rawDesc as { label?: string; description?: string }).description ??
+                        '')
+                      : '';
                   return (
                     <th key={col} className={styles.thCol} title={description || col}>
                       <button

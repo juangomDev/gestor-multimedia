@@ -15,13 +15,10 @@ import { formsService } from '../../services/formsService';
 import { useFolderWriteAccess } from '../explorer/useFolderWriteAccess';
 import { useFolderOwnerAccess } from '../explorer/useFolderOwnerAccess';
 import { FormInboxHeader } from './FormInboxHeader';
-import { FormEmbedDialog } from './FormEmbedDialog';
-import { EditFormDialog } from './EditFormDialog';
-import { DeleteFormDialog } from './DeleteFormDialog';
-import { DeleteFormEntryDialog } from './DeleteFormEntryDialog';
-import { ResolveEntryDialog } from './ResolveEntryDialog';
+import { FormInboxStatsStrip } from './FormInboxStatsStrip';
+import { FormInboxDialogs } from './FormInboxDialogs';
 import { FormEntriesTable } from './FormEntriesTable';
-import { countEntryStatuses, formatPayloadValue, triggerBlobDownload } from './formHelpers';
+import { countEntryStatuses, triggerBlobDownload } from './formHelpers';
 import type { FormEntry, FormEntryStatus } from '../../types/forms';
 import styles from './FormInboxPage.module.css';
 
@@ -71,7 +68,7 @@ export const FormInboxPage: React.FC = () => {
   const form = formQuery.data;
   const resolvedFormId = form?.id || formId;
 
-  const entriesQuery = useFormEntriesQuery(formId, {
+  const entriesQuery = useFormEntriesQuery(resolvedFormId, {
     month: month || undefined,
     status: statusFilter,
     page,
@@ -79,7 +76,7 @@ export const FormInboxPage: React.FC = () => {
   });
   const needsSummaryFetch = statusFilter !== 'ALL' || page > 1;
   const summaryQuery = useFormEntriesQuery(
-    formId,
+    resolvedFormId,
     { month: month || undefined, status: 'ALL', page: 1, limit: 200 },
     needsSummaryFetch
   );
@@ -95,10 +92,10 @@ export const FormInboxPage: React.FC = () => {
   );
 
   const handleExport = async (format: 'xlsx' | 'csv') => {
-    if (!formId) return;
+    if (!resolvedFormId) return;
     setExportingFormat(format);
     try {
-      const result = await formsService.downloadExport(formId, format, {
+      const result = await formsService.downloadExport(resolvedFormId, format, {
         month: month || undefined,
         status: statusFilter,
       });
@@ -115,10 +112,19 @@ export const FormInboxPage: React.FC = () => {
   const handleQuickDispatch = async (entryId: string) => {
     try {
       const result = await dispatchMutation.mutateAsync(entryId);
+      if (!result.dispatched) {
+        showToast(
+          result.error ||
+            `El destino webhook rechazó la entrega${result.statusCode ? ` (HTTP ${result.statusCode})` : ''}.`,
+          'error'
+        );
+        return;
+      }
       setActiveEntry((prev) =>
         prev && prev.id === entryId ? { ...prev, dispatchedAt: result.dispatchedAt } : prev
       );
-      showToast(`Webhook enviado hacia ${result.targetUrl}.`, 'success');
+      const target = result.targetUrl || form?.externalTargetUrl || 'el destino configurado';
+      showToast(`Webhook enviado hacia ${target}.`, 'success');
     } catch (err: unknown) {
       const detail = (err as { detail?: string })?.detail;
       showToast(detail || 'No se pudo enviar el webhook.', 'error');
@@ -142,9 +148,10 @@ export const FormInboxPage: React.FC = () => {
     <div className={styles.page} data-testid="form-inbox-page">
       <FormInboxHeader
         backHref={backHref}
-        formId={formId}
+        formId={resolvedFormId}
         form={form}
         canManage={canResolve}
+        canDelete={canDeleteEntry}
         reportHref={reportHref}
         exportingFormat={exportingFormat}
         onOpenEmbed={() => setEmbedOpen(true)}
@@ -153,24 +160,12 @@ export const FormInboxPage: React.FC = () => {
         onOpenDelete={() => setDeleteOpen(true)}
       />
 
-      <section className={styles.statsGrid} aria-label="Resumen numérico de entradas">
-        <div className={styles.statCard} data-testid="stat-total">
-          <span className={styles.statLabel}>Total</span>
-          <span className={styles.statValue}>{breakdown.total}</span>
-        </div>
-        <div className={`${styles.statCard} ${styles.statNew}`} data-testid="stat-new">
-          <span className={styles.statLabel}>Pendientes (NEW)</span>
-          <span className={styles.statValue}>{breakdown.NEW}</span>
-        </div>
-        <div className={`${styles.statCard} ${styles.statValid}`} data-testid="stat-valid">
-          <span className={styles.statLabel}>Válidas (VALID)</span>
-          <span className={styles.statValue}>{breakdown.VALID}</span>
-        </div>
-        <div className={`${styles.statCard} ${styles.statInvalid}`} data-testid="stat-invalid">
-          <span className={styles.statLabel}>Inválidas (INVALID)</span>
-          <span className={styles.statValue}>{breakdown.INVALID}</span>
-        </div>
-      </section>
+      <FormInboxStatsStrip
+        total={breakdown.total}
+        pending={breakdown.NEW}
+        valid={breakdown.VALID}
+        invalid={breakdown.INVALID}
+      />
 
       <div className={styles.filterBar}>
         <div className={styles.statusTabs} role="tablist" aria-label="Filtrar por estado">
@@ -258,46 +253,31 @@ export const FormInboxPage: React.FC = () => {
         />
       )}
 
-      {form && embedOpen ? <FormEmbedDialog open={embedOpen} onOpenChange={setEmbedOpen} form={form} /> : null}
-      {form && editOpen ? <EditFormDialog open={editOpen} onOpenChange={setEditOpen} form={form} /> : null}
-
-      {form && deleteOpen ? (
-        <DeleteFormDialog
-          open={deleteOpen}
-          onOpenChange={setDeleteOpen}
-          form={{ ...form, entriesCount: breakdown.total }}
-          onDeleted={() => navigate(backHref, { replace: true })}
-        />
-      ) : null}
-
-      {form && activeEntry ? (
-        <ResolveEntryDialog
-          open={Boolean(activeEntry)}
-          onOpenChange={(next) => { if (!next) setActiveEntry(null); }}
-          form={form}
-          entry={activeEntry}
-          canResolve={canResolve}
-          onConflictRefresh={() => {
-            void entriesQuery.refetch();
-            if (needsSummaryFetch) void summaryQuery.refetch();
-          }}
-        />
-      ) : null}
-
-      {entryToDelete ? (
-        <DeleteFormEntryDialog
-          open={Boolean(entryToDelete)}
-          onOpenChange={(next) => { if (!next) setEntryToDelete(null); }}
-          entryId={entryToDelete.id}
-          formId={resolvedFormId}
-          status={entryToDelete.status}
-          summaryLabel={Object.values(entryToDelete.entryPayload).slice(0, 2).map(formatPayloadValue).join(' · ') || null}
-          onDeleted={(res) => {
-            if (activeEntry?.id === res.id) setActiveEntry(null);
-            if (needsSummaryFetch) void summaryQuery.refetch();
-          }}
-        />
-      ) : null}
+      <FormInboxDialogs
+        form={form}
+        resolvedFormId={resolvedFormId}
+        totalEntries={breakdown.total}
+        embedOpen={embedOpen}
+        onEmbedOpenChange={setEmbedOpen}
+        editOpen={editOpen}
+        onEditOpenChange={setEditOpen}
+        deleteOpen={deleteOpen}
+        onDeleteOpenChange={setDeleteOpen}
+        onFormDeleted={() => navigate(backHref, { replace: true })}
+        activeEntry={activeEntry}
+        onClearActiveEntry={() => setActiveEntry(null)}
+        canResolve={canResolve}
+        onConflictRefresh={() => {
+          void entriesQuery.refetch();
+          if (needsSummaryFetch) void summaryQuery.refetch();
+        }}
+        entryToDelete={entryToDelete}
+        onClearEntryToDelete={() => setEntryToDelete(null)}
+        onEntryDeleted={(deletedId) => {
+          if (activeEntry?.id === deletedId) setActiveEntry(null);
+          if (needsSummaryFetch) void summaryQuery.refetch();
+        }}
+      />
     </div>
   );
 };

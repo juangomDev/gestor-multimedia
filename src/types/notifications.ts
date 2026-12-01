@@ -13,6 +13,10 @@ export interface NotificationItem {
   title: string;
   message: string;
   resourceId?: string | null;
+  /** UUID del formulario asociado (enriquecido en backend v2 para navegación directa). */
+  formId?: string | null;
+  /** UUID de la carpeta contenedora del formulario (enriquecido en backend v2). */
+  folderId?: string | null;
   read: boolean;
   createdAt: string;
 }

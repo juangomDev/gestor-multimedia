@@ -18,9 +18,7 @@ import type { ApiFolderShare } from '../../types/api';
 import type { FolderItem } from '../../types/media';
 import styles from './ShareFolderDialog.module.css';
 
-/**
- * Propiedades del diálogo de compartición RBAC y publicación `ai_manager` (`ShareFolderDialog`).
- */
+/** Propiedades del diálogo de compartición RBAC y publicación `ai_manager` (`ShareFolderDialog`). */
 export interface ShareFolderDialogProps {
   folder: FolderItem | null;
   open: boolean;
@@ -28,10 +26,7 @@ export interface ShareFolderDialogProps {
 }
 
 function isAiShare(share: ApiFolderShare, aiUserId?: string): boolean {
-  return (
-    share.user?.username === AI_MANAGER_USERNAME ||
-    Boolean(aiUserId && (share.userId || share.user?.id) === aiUserId)
-  );
+  return share.user?.username === AI_MANAGER_USERNAME || Boolean(aiUserId && (share.userId || share.user?.id) === aiUserId);
 }
 
 /**
@@ -56,12 +51,17 @@ export const ShareFolderDialog: React.FC<ShareFolderDialogProps> = ({
   const [selectedUserId, setSelectedUserId] = useState('');
   const [initialPermission, setInitialPermission] = useState<'READ' | 'EDIT'>('READ');
 
-  const shares = sharesQuery.data ?? [];
+  const sharesPayload = sharesQuery.data;
+  const shares = Array.isArray(sharesPayload) ? sharesPayload : (sharesPayload?.shares ?? []);
+  const aiTargetFromShares = Array.isArray(sharesPayload)
+    ? null
+    : (sharesPayload?.aiManagerTarget ?? null);
   const users = usersQuery.data ?? [];
 
   const aiShare = shares.find((s) => isAiShare(s));
   const aiUser = users.find((u) => u.username === AI_MANAGER_USERNAME);
-  const aiUserId = aiUser?.id || aiShare?.userId || aiShare?.user?.id;
+  const aiUserId =
+    aiTargetFromShares?.id || aiUser?.id || aiShare?.userId || aiShare?.user?.id;
   const isPublishedToAi = shares.some((s) => isAiShare(s, aiUserId));
 
   const sharedIds = new Set(shares.map((s) => s.userId || s.user?.id).filter(Boolean));
@@ -69,7 +69,9 @@ export const ShareFolderDialog: React.FC<ShareFolderDialogProps> = ({
     (u) =>
       u.id !== folder?.userId &&
       !sharedIds.has(u.id) &&
-      u.username !== AI_MANAGER_USERNAME
+      u.username !== AI_MANAGER_USERNAME &&
+      u.role !== 'ADMIN' &&
+      u.isActive !== false
   );
 
   const effectiveTargetUserId =

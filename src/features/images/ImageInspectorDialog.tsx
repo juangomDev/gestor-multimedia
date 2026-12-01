@@ -1,7 +1,7 @@
 import React, { useContext, useState } from 'react';
 import { ExternalLink, Maximize2, ZoomIn } from 'lucide-react';
 import { Dialog } from '../../components/ui/Dialog';
-import { Button } from '../../components/ui/Button';
+import { buttonClasses } from '../../components/ui/buttonClasses';
 import { useToast } from '../../context/useToast';
 import { ShellContext } from '../shell/shellContextDef';
 import { useDeleteImageMutation, useMoveImageMutation } from '../../queries/useMediaQueries';
@@ -179,10 +179,14 @@ export const ImageInspectorDialog: React.FC<ImageInspectorDialogProps> = ({
                 </button>
               </div>
 
-              <a href={canonicalUrl} target="_blank" rel="noreferrer">
-                <Button variant="ghost" size="sm" icon={<ExternalLink size={14} />}>
-                  Abrir pestaña
-                </Button>
+              <a
+                href={canonicalUrl}
+                target="_blank"
+                rel="noreferrer"
+                className={buttonClasses({ variant: 'ghost', size: 'sm', hasLeadingIcon: true })}
+              >
+                <ExternalLink size={14} aria-hidden="true" />
+                <span>Abrir pestaña</span>
               </a>
             </div>
           </div>

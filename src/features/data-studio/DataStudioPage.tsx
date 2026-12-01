@@ -1,9 +1,6 @@
 import React, { useDeferredValue, useMemo, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router';
-import { ArrowLeft, Download, FileSpreadsheet, Pencil, RefreshCw, Search, Table2, X } from 'lucide-react';
-import { Button } from '../../components/ui/Button';
-import { Badge } from '../../components/ui/Badge';
-import { ShortCodeChip } from '../../components/ui/ShortCodeChip';
+import { useLocation, useParams } from 'react-router';
+import { Table2 } from 'lucide-react';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { useTableDataQuery, useTablesQuery } from '../../queries/useMediaQueries';
@@ -11,13 +8,11 @@ import { tablesService } from '../../services/tablesService';
 import { storageService } from '../../services/storageService';
 import { buildPublicAssetUrl } from '../../utils/formatters';
 import { useFolderWriteAccess } from '../explorer/useFolderWriteAccess';
-import { RenameAssetDialog } from '../images/RenameAssetDialog';
-import { HotSwapAssetDialog } from '../images/HotSwapAssetDialog';
-import { DeleteFormEntryDialog } from '../forms/DeleteFormEntryDialog';
 import { DataGrid } from './DataGrid';
+import { DataStudioHeader } from './DataStudioHeader';
 import { filterAndSortRows, resolveFatherHierarchyConfig, type HierarchyCrumb } from './dataGridHelpers';
 import { TableDynamicFilterBar } from './TableDynamicFilterBar';
-import { TableMetadataDialog } from './TableMetadataDialog';
+import { DataStudioDialogs } from './DataStudioDialogs';
 import { useOpenTableEntryDelete } from './useOpenTableEntryDelete';
 import type { MetadataCard, TableDataQueryOptions } from '../../types/api';
 import styles from './DataStudioPage.module.css';
@@ -80,7 +75,13 @@ export const DataStudioPage: React.FC = () => {
   );
 
   const dataQuery = useTableDataQuery(shortCode, page, limit, filterOptions);
-  const needsCatalogLookup = Boolean(shortCode && (!routeState?.tableId || !routeState?.folderId || routeState?.canEdit === undefined));
+  const needsCatalogLookup = Boolean(
+    shortCode &&
+      (!dataQuery.data?.metadataCard ||
+        !routeState?.tableId ||
+        !routeState?.folderId ||
+        routeState?.canEdit === undefined)
+  );
   const lookupQuery = useTablesQuery({ search: shortCode, limit: 20 }, needsCatalogLookup);
   const matchedCatalogItem = useMemo(
     () => lookupQuery.data?.items.find((t) => t.shortCode === shortCode),
@@ -148,76 +149,24 @@ export const DataStudioPage: React.FC = () => {
     setPage(1);
   };
 
-  const hasMetaCard = Boolean(
-    metadataCard && (metadataCard.title || metadataCard.description || metadataCard.unit || metadataCard.tags?.length)
-  );
-
   return (
     <div className={styles.page} data-testid="data-studio-page">
-      <header className={styles.header}>
-        <div className={styles.leftCluster}>
-          <Link to={backPath}>
-            <Button variant="ghost" size="sm" icon={<ArrowLeft size={15} />}>
-              {backLabel}
-            </Button>
-          </Link>
-          <h1 className={styles.title}>{tableName}</h1>
-          {shortCode ? <ShortCodeChip prefix="t" shortCode={shortCode} copyValue={canonicalUrl} /> : null}
-        </div>
-
-        <div className={styles.rightCluster}>
-          <div className={styles.searchWrap}>
-            <Search size={14} className={styles.searchIcon} aria-hidden="true" />
-            <input
-              type="search"
-              className={styles.searchInput}
-              placeholder="Filtrar filas visibles..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="Filtrar filas del dataset"
-            />
-            {searchQuery ? (
-              <button type="button" className={styles.clearBtn} onClick={() => setSearchQuery('')} aria-label="Limpiar filtro">
-                <X size={13} />
-              </button>
-            ) : null}
-          </div>
-
-          <a href={downloadUrl} target="_blank" rel="noreferrer">
-            <Button variant="secondary" size="sm" icon={<Download size={14} />}>
-              Descargar original
-            </Button>
-          </a>
-
-          {canEdit && resolvedTableId ? (
-            <>
-              <Button variant="secondary" size="sm" icon={<FileSpreadsheet size={14} />} onClick={() => setMetadataOpen(true)} data-testid="open-table-metadata-btn">
-                Ficha técnica
-              </Button>
-              <Button variant="secondary" size="sm" icon={<RefreshCw size={14} />} onClick={() => setHotSwapOpen(true)} data-testid="open-table-hotswap-btn">
-                Hot-Swap
-              </Button>
-              <Button variant="ghost" size="sm" icon={<Pencil size={14} />} onClick={() => setRenameOpen(true)} aria-label="Renombrar tabla" />
-            </>
-          ) : null}
-        </div>
-      </header>
-
-      {hasMetaCard && metadataCard ? (
-        <section className={styles.metaCardStrip} aria-label="Resumen de Ficha Técnica">
-          <div className={styles.metaCardCopy}>
-            {metadataCard.title ? <span className={styles.metaCardTitle}>{metadataCard.title}</span> : null}
-            {metadataCard.description ? <p className={styles.metaCardDesc}>{metadataCard.description}</p> : null}
-          </div>
-          <div className={styles.metaBadges}>
-            {metadataCard.unit ? <Badge mono>Unidad: {metadataCard.unit}</Badge> : null}
-            {metadataCard.hasSummaryRows ? <Badge tone="warn">Con subtotales</Badge> : null}
-            {metadataCard.tags?.map((tag) => (
-              <Badge key={tag} tone="accent">{tag}</Badge>
-            ))}
-          </div>
-        </section>
-      ) : null}
+      <DataStudioHeader
+        backPath={backPath}
+        backLabel={backLabel}
+        tableName={tableName}
+        shortCode={shortCode}
+        canonicalUrl={canonicalUrl}
+        downloadUrl={downloadUrl}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        canEdit={canEdit}
+        resolvedTableId={resolvedTableId}
+        onOpenMetadata={() => setMetadataOpen(true)}
+        onOpenHotSwap={() => setHotSwapOpen(true)}
+        onOpenRename={() => setRenameOpen(true)}
+        metadataCard={metadataCard}
+      />
 
       <TableDynamicFilterBar
         allColumns={allColumns}
@@ -277,18 +226,22 @@ export const DataStudioPage: React.FC = () => {
         />
       )}
 
-      {resolvedTableId && metadataOpen ? (
-        <TableMetadataDialog open={metadataOpen} onOpenChange={setMetadataOpen} tableId={resolvedTableId} tableName={tableName} columns={allColumns} initialMetadata={metadataCard} onSaved={() => void dataQuery.refetch()} />
-      ) : null}
-      {resolvedTableId && hotSwapOpen ? (
-        <HotSwapAssetDialog open={hotSwapOpen} onOpenChange={setHotSwapOpen} kind="table" assetId={resolvedTableId} shortCode={shortCode} currentName={tableName} onReplaced={() => void dataQuery.refetch()} />
-      ) : null}
-      {resolvedTableId && renameOpen ? (
-        <RenameAssetDialog open={renameOpen} onOpenChange={setRenameOpen} kind="table" assetId={resolvedTableId} shortCode={shortCode} currentName={tableName} onRenamed={() => void dataQuery.refetch()} />
-      ) : null}
-      {entryDelete.targetEntry ? (
-        <DeleteFormEntryDialog open={Boolean(entryDelete.targetEntry)} onOpenChange={(next) => { if (!next) entryDelete.clearTarget(); }} entryId={entryDelete.targetEntry.entryId} status={entryDelete.targetEntry.status} summaryLabel={entryDelete.targetEntry.summaryLabel} isMasterDetailTable={entryDelete.isMasterDetailTable} onDeleted={() => void dataQuery.refetch()} />
-      ) : null}
+      <DataStudioDialogs
+        resolvedTableId={resolvedTableId}
+        shortCode={shortCode}
+        tableName={tableName}
+        allColumns={allColumns}
+        metadataCard={metadataCard}
+        metadataOpen={metadataOpen}
+        onMetadataOpenChange={setMetadataOpen}
+        hotSwapOpen={hotSwapOpen}
+        onHotSwapOpenChange={setHotSwapOpen}
+        renameOpen={renameOpen}
+        onRenameOpenChange={setRenameOpen}
+        targetEntry={entryDelete.targetEntry}
+        isMasterDetailTable={entryDelete.isMasterDetailTable}
+        onClearTargetEntry={entryDelete.clearTarget}
+      />
     </div>
   );
 };

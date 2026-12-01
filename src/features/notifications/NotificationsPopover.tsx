@@ -87,8 +87,10 @@ export const NotificationsPopover: React.FC<NotificationsPopoverProps> = ({
   };
 
   const handleOpenFormNotification = async (item: NotificationItem) => {
-    const formId = item.resourceId;
-    if (!formId) return;
+    let resolvedFormId = item.formId ?? null;
+    let folderId = item.folderId ?? null;
+    const rawResourceId = item.resourceId ?? null;
+    if (!resolvedFormId && !rawResourceId) return;
 
     if (!item.read) {
       markRead.mutate(item.id);
@@ -96,22 +98,40 @@ export const NotificationsPopover: React.FC<NotificationsPopoverProps> = ({
 
     setNavigatingId(item.id);
     try {
-      const formEntries = queryClient.getQueriesData<FormDefinition[]>({
-        queryKey: queryKeys.forms.all,
-      });
-      const cachedForm = formEntries
-        .flatMap(([, list]) => (Array.isArray(list) ? list : []))
-        .find((f) => f.id === formId || f.slug === formId);
-      let folderId = cachedForm?.folderId ?? null;
+      if (resolvedFormId && folderId) {
+        onClose();
+        navigate(`/folder/${encodeURIComponent(folderId)}/forms/${encodeURIComponent(resolvedFormId)}`);
+        return;
+      }
 
-      if (!folderId) {
-        const detail = await formsService.getForm(formId);
-        folderId = detail.folderId ?? null;
+      if (!resolvedFormId && rawResourceId) {
+        // Fallback para notificaciones antiguas donde resourceId es entryId o formId
+        try {
+          const entry = await formsService.getFormEntry(rawResourceId);
+          resolvedFormId = entry.formId;
+        } catch {
+          resolvedFormId = rawResourceId;
+        }
+      }
+
+      if (resolvedFormId && !folderId) {
+        const formEntries = queryClient.getQueriesData<FormDefinition[]>({
+          queryKey: queryKeys.forms.all,
+        });
+        const cachedForm = formEntries
+          .flatMap(([, list]) => (Array.isArray(list) ? list : []))
+          .find((f) => f.id === resolvedFormId || f.slug === resolvedFormId);
+        folderId = cachedForm?.folderId ?? null;
+
+        if (!folderId) {
+          const detail = await formsService.getForm(resolvedFormId);
+          folderId = detail.folderId ?? null;
+        }
       }
 
       onClose();
-      if (folderId) {
-        navigate(`/folder/${folderId}/forms/${formId}`);
+      if (folderId && resolvedFormId) {
+        navigate(`/folder/${encodeURIComponent(folderId)}/forms/${encodeURIComponent(resolvedFormId)}`);
       } else {
         showToast('No se encontró la carpeta vinculada a este formulario.', 'warning');
       }

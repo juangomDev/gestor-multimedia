@@ -5,9 +5,9 @@ import type { TableItem } from '../../types/media';
 import type { MetadataCard } from '../../types/api';
 
 /**
- * Extensiones soportadas por `monolith-backend` Fase 21 para tablas y datasets.
+ * Extensiones soportadas por `monolith-backend` v2 para tablas y datasets (`.csv`, `.xlsx`, `.json`).
  */
-export const ACCEPTED_TABLE_EXTENSIONS = '.csv,.xlsx,.xls,.json';
+export const ACCEPTED_TABLE_EXTENSIONS = '.csv,.xlsx,.json';
 
 /**
  * Representación cruda de un registro de tabla devuelto por `monolith-backend`.
@@ -37,13 +37,13 @@ export interface RawApiTable {
  */
 export function isSupportedTableFile(file: File): boolean {
   const mime = (file.type || '').toLowerCase();
+  if (/\.xls$/i.test(file.name)) return false;
   return (
     mime === 'text/csv' ||
     mime === 'application/json' ||
     mime === 'text/json' ||
-    mime.includes('spreadsheet') ||
-    mime.includes('excel') ||
-    /\.(csv|xlsx|xls|json)$/i.test(file.name)
+    mime.includes('spreadsheetml') ||
+    /\.(csv|xlsx|json)$/i.test(file.name)
   );
 }
 

@@ -1,0 +1,30 @@
+.wrap {
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--accent-ink);
+  color: var(--accent-on-solid);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 120ms var(--ease-out-quint), transform 120ms var(--ease-out-quint);
+}
+
+.backLink:hover {
+  background: var(--accent-ink-hover);
+}
+
+.backLink:active {
+  transform: scale(0.97);
+}

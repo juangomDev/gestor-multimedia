@@ -2,9 +2,8 @@ import React, { useContext } from 'react';
 import { useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { FileText, Table2 } from 'lucide-react';
-import { queryKeys } from '../../queries/queryKeys';
 import { usePdfsQuery } from '../../queries/useMediaQueries';
-import { storageService } from '../../services/storageService';
+import { useAuth } from '../../context/useAuth';
 import { ShellContext } from '../shell/shellContextDef';
 import { getSourceDisplayName, isPdfSource } from './chatHelpers';
 import type { PaginatedPdfsResult } from '../../services/pdfsService';
@@ -38,16 +37,19 @@ export const ChatSourcesList: React.FC<ChatSourcesListProps> = ({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const shell = useContext(ShellContext);
+  const { isAuthenticated } = useAuth();
 
-  const cachedPdfLists = queryClient.getQueriesData<PaginatedPdfsResult>({
-    queryKey: queryKeys.pdfs.all,
-  });
+  const cachedPdfLists = queryClient
+    .getQueriesData<PaginatedPdfsResult>({
+      queryKey: ['pdfs', 'list'],
+    })
+    .filter(([, data]) => Boolean(data && Array.isArray(data.items)));
   const hasAmbiguousSource = Boolean(
     sources?.some((s) => !isPdfSource(s) && !isExplicitTableName(s))
   );
   const fallbackPdfsQuery = usePdfsQuery(
     { page: 1, limit: 50 },
-    hasAmbiguousSource && cachedPdfLists.length === 0 && Boolean(storageService.getToken())
+    hasAmbiguousSource && cachedPdfLists.length === 0 && isAuthenticated
   );
 
   if (!sources || sources.length === 0) return null;
@@ -64,13 +66,15 @@ export const ChatSourcesList: React.FC<ChatSourcesListProps> = ({
     if (item.shortCode) knownPdfShortCodes.add(item.shortCode);
   }
 
+  const targetPageFromSource = (source: ChatSource): number | undefined =>
+    source.pageNumber ?? (Array.isArray(source.pages) && source.pages.length > 0 ? source.pages[0] : undefined);
+
   const handleOpenSource = (source: ChatSource) => {
     const pdf = isPdfSource(source, knownPdfShortCodes);
     onSourceOpened?.();
 
     if (pdf) {
-      const targetPage =
-        Array.isArray(source.pages) && source.pages.length > 0 ? source.pages[0] : undefined;
+      const targetPage = targetPageFromSource(source);
       shell?.openShortCodePreview({
         type: 'pdf',
         shortCode: source.shortCode,
@@ -90,11 +94,17 @@ export const ChatSourcesList: React.FC<ChatSourcesListProps> = ({
           const pdf = isPdfSource(source, knownPdfShortCodes);
           const name = getSourceDisplayName(source);
           const prefix = pdf ? 'p' : 't';
+          const pageList =
+            Array.isArray(source.pages) && source.pages.length > 0
+              ? source.pages
+              : source.pageNumber !== undefined
+              ? [source.pageNumber]
+              : [];
           const pagesLabel =
-            pdf && Array.isArray(source.pages) && source.pages.length > 0
-              ? source.pages.length === 1
-                ? `pág. ${source.pages[0]}`
-                : `págs. ${source.pages.join(', ')}`
+            pdf && pageList.length > 0
+              ? pageList.length === 1
+                ? `pág. ${pageList[0]}`
+                : `págs. ${pageList.join(', ')}`
               : null;
 
           return (

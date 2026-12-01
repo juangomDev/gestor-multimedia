@@ -178,10 +178,26 @@ export class FoldersService {
    * Lista todos los colaboradores que tienen acceso compartido a una carpeta (`GET /api/v1/folders/:id/shares`).
    */
   async listShares(folderId: string): Promise<ApiFolderShare[]> {
-    const res = await apiClient.get<{ shares?: ApiFolderShare[] }>(
-      `/api/v1/folders/${folderId}/shares`
-    );
-    return res.shares || [];
+    const res = await this.listSharesWithMeta(folderId);
+    return res.shares;
+  }
+
+  /**
+   * Lista miembros compartidos y el destino `aiManagerTarget` expuesto por backend v2
+   * para permitir que `MANAGER` publique carpetas en el Widget IA sin listar usuarios ajenos.
+   */
+  async listSharesWithMeta(folderId: string): Promise<{
+    shares: ApiFolderShare[];
+    aiManagerTarget: { id: string; username: string } | null;
+  }> {
+    const res = await apiClient.get<{
+      shares?: ApiFolderShare[];
+      aiManagerTarget?: { id: string; username: string } | null;
+    }>(`/api/v1/folders/${folderId}/shares`);
+    return {
+      shares: res.shares || [],
+      aiManagerTarget: res.aiManagerTarget ?? null,
+    };
   }
 
   /**

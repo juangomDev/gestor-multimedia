@@ -1,4 +1,5 @@
 import { apiClient, type DownloadResult } from './apiClient';
+import { parseDispatchResponse } from '../core/contracts/v2Contracts';
 import type {
   FormDefinition,
   CreateFormInput,
@@ -175,16 +176,30 @@ export class FormsService {
     return res as FormEntry;
   }
 
+  /** Obtiene el detalle de una entrada individual (`GET /api/v1/forms/entries/:entryId`). */
+  async getFormEntry(entryId: string): Promise<FormEntry> {
+    const res = await apiClient.get<FormEntry | { entry?: FormEntry; data?: FormEntry }>(
+      `/api/v1/forms/entries/${encodeURIComponent(entryId)}`
+    );
+    if (res && typeof res === 'object' && 'entry' in res && res.entry) return res.entry;
+    if (res && typeof res === 'object' && 'data' in res && res.data) return res.data;
+    return res as FormEntry;
+  }
+
   /**
    * Despacha a demanda una entrada sellada hacia el webhook configurado en `externalTargetUrl`
-   * (`POST /api/v1/forms/entries/:entryId/dispatch`).
+   * (`POST /api/v1/forms/entries/:entryId/dispatch`), validando `{ dispatched, statusCode?, error? }`.
    */
   async dispatchEntry(entryId: string): Promise<DispatchResult> {
-    const res = await apiClient.post<DispatchResult | { data: DispatchResult }>(
-      `/api/v1/forms/entries/${entryId}/dispatch`,
+    const res = await apiClient.post<unknown>(
+      `/api/v1/forms/entries/${encodeURIComponent(entryId)}/dispatch`,
       {}
     );
-    return 'data' in res ? res.data : res;
+    const payload =
+      res && typeof res === 'object' && 'data' in res && (res as { data?: unknown }).data
+        ? (res as { data: unknown }).data
+        : res;
+    return parseDispatchResponse(payload);
   }
 
   /**

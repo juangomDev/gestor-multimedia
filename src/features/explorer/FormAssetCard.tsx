@@ -36,7 +36,7 @@ export const FormAssetCard: React.FC<FormAssetCardProps> = ({
   onEditForm,
   onDelete,
 }) => {
-  const entriesTotal = form._count?.entries ?? form.entriesCount ?? 0;
+  const entriesTotal = form.entryCount ?? form._count?.entries ?? form.entriesCount ?? 0;
 
   return (
     <article className={`${styles.card} ${styles.spineForm}`} data-testid={`form-card-${form.id}`}>

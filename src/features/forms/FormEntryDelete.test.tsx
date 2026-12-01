@@ -14,7 +14,7 @@ import { DataStudioPage } from '../data-studio/DataStudioPage';
 import { extractOpenTableEntryId, isFormOpenTableMetadata } from '../data-studio/useOpenTableEntryDelete';
 import type { FormDefinition, FormEntry } from '../../types/forms';
 import type { PaginatedTableResponse } from '../../types/api';
-import type { AuthUser } from '../../types/auth';
+import type { User as AuthUser } from '../../types/auth';
 import type { FolderItem } from '../../types/media';
 
 const ENTRY_NEW_ID = '11111111-1111-4111-8111-111111111111';

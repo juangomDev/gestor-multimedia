@@ -1,4 +1,12 @@
-import { getFolderDepth } from '../../services/foldersService';
+import {
+  canWriteFolder as policyCanWriteFolder,
+  canCreateChildFolder as policyCanCreateChildFolder,
+  canDeleteOrEditFolder as policyCanDeleteOrEditFolder,
+  canManageFolderShares as policyCanManageFolderShares,
+  getAllowedChildFolderTypes as policyGetAllowedChildFolderTypes,
+  getFolderDepth,
+  getValidMoveFolderParents as policyGetValidMoveFolderParents,
+} from '../../core/policies/folderAccessPolicy';
 import { ACCEPTED_IMAGE_EXTENSIONS, isSupportedImageFile } from '../../services/imagesService';
 import { ACCEPTED_TABLE_EXTENSIONS, isSupportedTableFile } from '../../services/tablesService';
 import { isSupportedPdfFile } from '../../services/pdfsService';
@@ -11,15 +19,12 @@ export const AI_MANAGER_USERNAME = 'ai_manager';
 /** Límite máximo en bytes para imágenes y PDFs (50 MB). */
 export const MAX_IMAGE_PDF_BYTES = 50 * 1024 * 1024;
 
-/** Límite máximo en bytes para tablas `.csv`, `.xlsx`, `.xls`, `.json` (100 MB). */
-export const MAX_TABLE_BYTES = 100 * 1024 * 1024;
+/** Límite máximo en bytes para tablas `.csv`, `.xlsx`, `.json` (55 MB global en backend v2). */
+export const MAX_TABLE_BYTES = 55 * 1024 * 1024;
 
 /** Límite máximo de elementos por operación masiva en lote (`/bulk-move`, `/bulk-delete`). */
 export const MAX_BULK_ITEMS = 50;
 
-/**
- * Restricciones de carga contextual derivadas del tipo de carpeta activa.
- */
 export interface FolderUploadConstraints {
   accept: string;
   maxBytes: number;
@@ -29,82 +34,64 @@ export interface FolderUploadConstraints {
   validateFile: (file: File) => boolean;
 }
 
-/**
- * Resultado de evaluación de permiso para crear una carpeta hija en el nivel actual.
- */
 export interface CreateFolderGuardResult {
   allowed: boolean;
   reason: string | null;
 }
 
-/** Indica si la carpeta es una bóveda reservada del sistema (ej. `shared`). */
+/** Indica si la carpeta es la bóveda reservada del sistema (`shared`). */
 export function isSystemFolder(folder: Pick<FolderItem, 'isSystem'> | null | undefined): boolean {
   return Boolean(folder?.isSystem);
 }
 
-/** Indica si la carpeta es la carpeta protegida `General` (no renombrable ni eliminable). */
-export function isGeneralFolder(folder: Pick<FolderItem, 'name'> | null | undefined): boolean {
-  return Boolean(folder && folder.name.trim().toLowerCase() === 'general');
-}
-
 /**
- * Determina si el usuario actual posee permisos de escritura (`EDIT` o `ADMIN`) sobre el contenido de una carpeta.
+ * Protección obsoleta de v1 retirada en backend v2 (solo `isSystem` protege `shared`).
+ * Se mantiene exportada retornando `false` por compatibilidad de firmas.
  */
-export function canWriteFolder(
-  folder: FolderItem | null | undefined,
-  userRole: Role | undefined,
-  userId: string | undefined
-): boolean {
-  if (!folder || folder.isSystem) return false;
-  if (userRole === 'ADMIN') return true;
-  if (folder.myPermission === 'ADMIN' || folder.myPermission === 'EDIT') return true;
-  if (folder.myPermission === 'READ') return false;
-  if (userId && (folder.userId === userId || folder.owner?.id === userId)) return true;
+export function isGeneralFolder(_folder: Pick<FolderItem, 'name'> | null | undefined): boolean {
   return false;
 }
 
-/**
- * Determina si el usuario puede administrar la entidad carpeta en sí (renombrar, editar metadatos,
- * compartir o eliminar en cascada): exclusivo de `ADMIN` o del propietario (`myPermission === 'ADMIN'`).
- * Un `COLLABORATOR` invitado con `EDIT` puede operar archivos dentro, pero no eliminar ni renombrar la carpeta.
- */
-export function canManageFolderEntity(
+/** Permiso de escritura (`EDIT`/`ADMIN`) delegado 1:1 a `core/policies/folderAccessPolicy`. */
+export function canWriteFolder(
   folder: FolderItem | null | undefined,
   userRole: Role | undefined,
-  userId: string | undefined
+  userId?: string
 ): boolean {
-  if (!folder || folder.isSystem) return false;
-  if (userRole === 'ADMIN') return true;
-  if (folder.myPermission === 'ADMIN') return true;
-  if (userId && (folder.userId === userId || folder.owner?.id === userId)) return true;
-  if (userRole === 'MANAGER' && !folder.isShared && !folder.userId && folder.myPermission === 'EDIT') {
+  if (!folder) return false;
+  if (policyCanWriteFolder(folder, userRole)) return true;
+  if (!folder.isSystem && !folder.myPermission && userId && (folder.userId === userId || folder.owner?.id === userId)) {
     return true;
   }
   return false;
 }
 
-/**
- * Determina si el usuario puede gestionar la compartición de una carpeta (`ADMIN` o propietario).
- */
+/** Administración de entidad carpeta (renombrar/editar/eliminar): dueño del árbol o `ADMIN`. */
+export function canManageFolderEntity(
+  folder: FolderItem | null | undefined,
+  userRole: Role | undefined,
+  userId: string | undefined,
+  allFolders: FolderItem[] = []
+): boolean {
+  return policyCanDeleteOrEditFolder(folder, userRole, userId, allFolders);
+}
+
+/** Gestión de shares: dueño del árbol o `ADMIN`, bloqueado en `shared` y TODOS sus hijos. */
 export function canManageFolderShares(
   folder: FolderItem | null | undefined,
   userRole: Role | undefined,
-  userId: string | undefined
+  userId: string | undefined,
+  allFolders: FolderItem[] = []
 ): boolean {
-  return canManageFolderEntity(folder, userRole, userId);
+  return policyCanManageFolderShares(folder, allFolders, userRole, userId);
 }
 
-/**
- * Evalúa las reglas exactas de `folders.hierarchy.service.ts` para habilitar `+ Carpeta`.
- * - Bloquea a `COLLABORATOR` en raíz (`parentId: null`).
- * - Bloquea creación dentro de bóvedas de sistema (`shared`) o carpetas solo lectura (`READ`).
- * - Bloquea creación en Nivel 3 (`depth >= 3`, `MAX_FOLDER_DEPTH_EXCEEDED`).
- */
+/** Evalúa creación de subcarpetas espejando `folder-hierarchy.helper.ts` del backend v2. */
 export function canCreateChildFolder(
   activeFolder: FolderItem | null,
   allFolders: FolderItem[],
   userRole: Role | undefined,
-  userId: string | undefined
+  _userId?: string
 ): CreateFolderGuardResult {
   if (!activeFolder) {
     if (userRole === 'COLLABORATOR') {
@@ -116,10 +103,17 @@ export function canCreateChildFolder(
     return { allowed: true, reason: null };
   }
 
-  if (activeFolder.isSystem) {
+  if (activeFolder.isSystem && userRole !== 'ADMIN') {
     return {
       allowed: false,
       reason: 'La bóveda compartida del sistema es de solo lectura.',
+    };
+  }
+
+  if (activeFolder.type !== 'container') {
+    return {
+      allowed: false,
+      reason: 'Solo las carpetas Contenedor admiten subcarpetas.',
     };
   }
 
@@ -131,7 +125,7 @@ export function canCreateChildFolder(
     };
   }
 
-  if (!canWriteFolder(activeFolder, userRole, userId)) {
+  if (!policyCanCreateChildFolder(activeFolder, depth, userRole)) {
     return {
       allowed: false,
       reason: 'Necesitas permiso de edición (EDIT) para crear subcarpetas aquí.',
@@ -141,109 +135,27 @@ export function canCreateChildFolder(
   return { allowed: true, reason: null };
 }
 
-/**
- * Devuelve los tipos de carpeta permitidos para crear bajo `parentFolder`:
- * - Raíz o `CONTAINER` de Nivel 1: los 4 tipos (`container`, `image`, `table`, `pdf`).
- * - `CONTAINER` de Nivel 2 (creando hijo hoja en Nivel 3): solo tipos finales (`image`, `table`, `pdf`).
- * - Carpeta tipada (`image`, `table`, `pdf`): hereda y bloquea obligatoriamente el tipo del padre.
- */
+/** Tipos válidos al crear subcarpeta bajo `parentFolder` (solo `CONTAINER`, Nivel 3 sin `CONTAINER`). */
 export function getAllowedChildFolderTypes(
   parentFolder: FolderItem | null,
   allFolders: FolderItem[] = []
 ): FolderCategory[] {
-  if (!parentFolder) {
-    return ['container', 'image', 'table', 'pdf'];
-  }
-  if (parentFolder.type === 'container') {
-    const parentDepth = allFolders.length > 0 ? getFolderDepth(parentFolder.id, allFolders) : 1;
-    if (parentDepth >= 2) {
-      return ['image', 'table', 'pdf'];
-    }
-    return ['container', 'image', 'table', 'pdf'];
-  }
-  return [parentFolder.type];
+  const parentDepth = parentFolder ? getFolderDepth(parentFolder.id, allFolders) || 1 : 0;
+  return policyGetAllowedChildFolderTypes(parentFolder, parentDepth);
 }
 
-/**
- * Calcula la altura del subárbol de una carpeta (`1` si no tiene hijos, `2` si tiene hijos, `3` si tiene nietos)
- * y el conjunto de IDs de sus descendientes directos e indirectos (incluyendo la propia carpeta).
- */
-function analyzeFolderSubtree(
-  folderId: string,
-  allFolders: FolderItem[]
-): { descendantIds: Set<string>; subtreeHeight: number; hasContainerChild: boolean } {
-  const childrenByParent = new Map<string, FolderItem[]>();
-  for (const item of allFolders) {
-    if (!item.parentId) continue;
-    const list = childrenByParent.get(item.parentId) ?? [];
-    list.push(item);
-    childrenByParent.set(item.parentId, list);
-  }
-
-  const descendantIds = new Set<string>([folderId]);
-  let maxDepth = 1;
-  let hasContainerChild = false;
-
-  const walk = (currentId: string, level: number) => {
-    const children = childrenByParent.get(currentId) ?? [];
-    for (const child of children) {
-      if (descendantIds.has(child.id)) continue;
-      descendantIds.add(child.id);
-      if (child.type === 'container') hasContainerChild = true;
-      const nextLevel = level + 1;
-      if (nextLevel > maxDepth) maxDepth = nextLevel;
-      walk(child.id, nextLevel);
-    }
-  };
-
-  walk(folderId, 1);
-  return { descendantIds, subtreeHeight: maxDepth, hasContainerChild };
-}
-
-/**
- * Devuelve las carpetas destino válidas como nuevo `parentId` al reubicar `folder` (`PATCH /api/v1/folders/:id`):
- * - Excluye la propia carpeta, todos sus descendientes (evita ciclos) y bóvedas de sistema (`shared`).
- * - Respeta la profundidad máxima de 3 niveles (`parentDepth + subtreeHeight <= 3`) y las reglas de tipo.
- * - Exige permiso de escritura (`EDIT`/`ADMIN`) sobre la carpeta destino, conservando siempre el padre actual.
- *
- * @param folder Carpeta que se desea reubicar.
- * @param allFolders Lista plana completa de carpetas disponibles.
- * @param userRole Rol del usuario autenticado.
- * @param userId Identificador del usuario autenticado.
- * @returns Carpetas contenedoras/padre válidas como destino de reubicación.
- */
+/** Carpetas destino válidas para reubicar `folder` (`CONTAINER`, dueño del árbol, máx. 3 niveles). */
 export function getValidMoveFolderParents(
   folder: FolderItem,
   allFolders: FolderItem[],
   userRole: Role | undefined,
   userId: string | undefined
 ): FolderItem[] {
-  if (folder.isSystem || isGeneralFolder(folder)) return [];
-
-  const { descendantIds, subtreeHeight, hasContainerChild } = analyzeFolderSubtree(
-    folder.id,
-    allFolders
-  );
-
-  return allFolders.filter((candidate) => {
-    if (descendantIds.has(candidate.id)) return false;
-    if (candidate.isSystem) return false;
-
-    const isCurrentParent = candidate.id === folder.parentId;
-    if (!isCurrentParent && !canWriteFolder(candidate, userRole, userId)) return false;
-
-    const candidateDepth = getFolderDepth(candidate.id, allFolders);
-    if (candidateDepth + subtreeHeight > 3) return false;
-    if (hasContainerChild && candidateDepth >= 1) return false;
-
-    const allowedChildTypes = getAllowedChildFolderTypes(candidate, allFolders);
-    return allowedChildTypes.includes(folder.type);
-  });
+  if (folder.isSystem) return [];
+  return policyGetValidMoveFolderParents(folder, allFolders, userRole, userId);
 }
 
-/**
- * Reconstruye la secuencia ordenada de migas de pan desde Nivel 1 hasta la carpeta actual.
- */
+/** Reconstruye la secuencia ordenada de migas de pan desde Nivel 1 hasta la carpeta actual. */
 export function getBreadcrumbTrail(
   folderId: string | undefined,
   allFolders: FolderItem[]
@@ -262,9 +174,7 @@ export function getBreadcrumbTrail(
   return trail;
 }
 
-/**
- * Retorna las restricciones de tipo MIME, extensiones y peso máximo para una carpeta tipada.
- */
+/** Restricciones de tipo MIME, extensiones y peso máximo alineadas con `monolith-backend` v2. */
 export function getUploadConstraints(type: MediaCategory): FolderUploadConstraints {
   if (type === 'image') {
     return {
@@ -280,8 +190,8 @@ export function getUploadConstraints(type: MediaCategory): FolderUploadConstrain
     return {
       accept: ACCEPTED_TABLE_EXTENSIONS,
       maxBytes: MAX_TABLE_BYTES,
-      maxSizeLabel: '100 MB',
-      formatsLabel: 'CSV, XLSX, XLS o JSON',
+      maxSizeLabel: '55 MB',
+      formatsLabel: 'CSV, XLSX o JSON',
       artifactLabel: 'tablas',
       validateFile: isSupportedTableFile,
     };

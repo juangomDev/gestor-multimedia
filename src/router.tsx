@@ -3,8 +3,10 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'rea
 import { useAuth } from './context/useAuth';
 import { LoginPage } from './features/auth/LoginPage';
 import { AppLayout } from './features/shell/AppLayout';
+import { NotFoundPage } from './features/shell/NotFoundPage';
 import { RouteSkeleton } from './features/shell/RouteSkeleton';
 import { ExplorerPage } from './features/explorer/ExplorerPage';
+import { DEFAULT_BASE_PATH, resolveRouterBasename } from './core/config/routerBase';
 import type { Role } from './types/auth';
 
 const DataStudioPage = lazy(() => import('./features/data-studio/DataStudioPage'));
@@ -135,19 +137,28 @@ export const AppRoutes: React.FC = () => (
             }
           />
         </Route>
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Route>
 
-    <Route path="*" element={<Navigate to="/" replace />} />
+    <Route path="*" element={<Navigate to="/login" replace />} />
   </Routes>
 );
 
 /**
- * Enrutador SPA principal sobre `BrowserRouter` con soporte para recargas limpias en producción
- * (`nginx.conf` / `public/_redirects`).
+ * Enrutador SPA principal sobre `BrowserRouter` montado bajo `basename` normalizado
+ * (`/boveda` sin barra final para evitar pantalla en blanco en React Router v7).
  */
-export const AppRouter: React.FC = () => (
-  <BrowserRouter>
-    <AppRoutes />
-  </BrowserRouter>
-);
+export const AppRouter: React.FC = () => {
+  const rawBase =
+    import.meta.env.VITE_BASE_PATH ||
+    (import.meta.env.BASE_URL && import.meta.env.BASE_URL !== '/'
+      ? import.meta.env.BASE_URL
+      : DEFAULT_BASE_PATH);
+  const basename = resolveRouterBasename(rawBase);
+  return (
+    <BrowserRouter basename={basename}>
+      <AppRoutes />
+    </BrowserRouter>
+  );
+};

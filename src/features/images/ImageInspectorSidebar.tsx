@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Download, FolderInput, Pencil, RefreshCw, Tags, Trash2 } from 'lucide-react';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
+import { buttonClasses } from '../../components/ui/buttonClasses';
 import { ShortCodeChip } from '../../components/ui/ShortCodeChip';
 import { formatBytes, formatDate } from '../../utils/formatters';
 import type { ImageItem } from '../../types/media';
@@ -134,12 +135,11 @@ export const ImageInspectorSidebar: React.FC<ImageInspectorSidebarProps> = ({
         href={downloadUrl}
         target="_blank"
         rel="noreferrer"
-        className={styles.downloadLink}
+        className={`${styles.downloadLink} ${buttonClasses({ variant: 'secondary', size: 'sm', fullWidth: true, hasLeadingIcon: true })}`}
         data-testid="image-download-link"
       >
-        <Button variant="secondary" size="sm" fullWidth icon={<Download size={14} />}>
-          Descargar original
-        </Button>
+        <Download size={14} aria-hidden="true" />
+        <span>Descargar original</span>
       </a>
 
       {canMutate ? (

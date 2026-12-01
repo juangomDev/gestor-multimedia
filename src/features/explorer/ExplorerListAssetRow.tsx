@@ -142,7 +142,7 @@ export const ExplorerListAssetRow: React.FC<ExplorerListAssetRowProps> = ({
       </td>
       <td className={`${styles.cell} ${styles.monoCell}`}>
         {asset.kind === 'form'
-          ? `${asset.item._count?.entries ?? asset.item.entriesCount ?? 0} entradas`
+          ? `${asset.item.entryCount ?? asset.item._count?.entries ?? asset.item.entriesCount ?? 0} entradas`
           : asset.kind === 'table'
           ? `${asset.item.rowCount} filas · ${formatBytes(asset.item.sizeBytes)}`
           : asset.kind === 'pdf'

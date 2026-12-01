@@ -93,7 +93,7 @@ describe('notificationsStream (v2 — fetch + ReadableStream SSE con Authorizati
 
     expect(received[0]).toMatchObject({
       id: 'ntf-1',
-      type: 'FORM_NEW_ENTRY',
+      type: 'FORM_ENTRY_NEW',
       title: 'Denuncia',
       message: 'Registro #10',
       resourceId: 'frm-7',

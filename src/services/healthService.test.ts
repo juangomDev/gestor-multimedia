@@ -14,20 +14,19 @@ describe('healthService (diagnóstico /health y documentación OpenAPI)', () => 
     vi.unstubAllGlobals();
   });
 
-  it('devuelve salud OK, normaliza alias `database` en `db` y conserva `uptime`', async () => {
+  it('devuelve salud OK, interpreta contrato v2 (`database` y `uptimeSeconds`) y calcula `latencyMs`', async () => {
     vi.spyOn(apiClient, 'get').mockResolvedValue({
       status: 'ok',
-      db: 'down',
-      database: 'up',
-      storage: 'writable',
-      uptime: 3720,
+      database: { status: 'connected', driver: 'prisma', latencyMs: 3 },
+      uptimeSeconds: 3720,
       timestamp: '2026-11-05T12:00:00Z',
     });
 
     const res = await healthService.checkHealth();
     expect(res.status).toBe('ok');
     expect(res.db).toBe('up');
-    expect(res.storage).toBe('writable');
+    expect(res.database).toEqual({ status: 'connected', driver: 'prisma', latencyMs: 3 });
+    expect(res.uptimeSeconds).toBe(3720);
     expect(res.uptime).toBe(3720);
     expect(typeof res.latencyMs).toBe('number');
   });
@@ -38,10 +37,10 @@ describe('healthService (diagnóstico /health y documentación OpenAPI)', () => 
     const res = await healthService.checkHealth();
     expect(res.status).toBe('degraded');
     expect(res.db).toBe('down');
-    expect(res.storage).toBe('unwritable');
+    expect(res.database?.status).toBe('disconnected');
   });
 
-  it('recupera diagnóstico real de db, storage y uptime desde respuestas HTTP 503', async () => {
+  it('recupera diagnóstico real de database y uptimeSeconds desde respuestas HTTP 503', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValueOnce({
@@ -51,9 +50,8 @@ describe('healthService (diagnóstico /health y documentación OpenAPI)', () => 
         headers: new Headers({ 'content-type': 'application/json' }),
         json: async () => ({
           status: 'degraded',
-          db: 'up',
-          storage: 'unwritable',
-          uptime: 945,
+          database: { status: 'disconnected', driver: 'prisma', latencyMs: 0 },
+          uptimeSeconds: 945,
           timestamp: '2026-11-20T01:00:00Z',
         }),
       })
@@ -61,20 +59,20 @@ describe('healthService (diagnóstico /health y documentación OpenAPI)', () => 
 
     const res = await healthService.checkHealth();
     expect(res.status).toBe('degraded');
-    expect(res.db).toBe('up');
-    expect(res.storage).toBe('unwritable');
-    expect(res.uptime).toBe(945);
+    expect(res.db).toBe('down');
+    expect(res.database?.status).toBe('disconnected');
+    expect(res.uptimeSeconds).toBe(945);
     expect(res.timestamp).toBe('2026-11-20T01:00:00Z');
   });
 
-  it('construye URLs de /docs y /openapi.json y consulta /openapi.json con skipAuth', async () => {
+  it('construye URLs de /docs y /docs/json y consulta /docs/json con skipAuth', async () => {
     storageService.setApiBaseUrl('https://api.example.com/');
     expect(healthService.getDocsUrl()).toBe('https://api.example.com/docs');
-    expect(healthService.getOpenApiUrl()).toBe('https://api.example.com/openapi.json');
+    expect(healthService.getOpenApiUrl()).toBe('https://api.example.com/docs/json');
 
     const spy = vi.spyOn(apiClient, 'get').mockResolvedValue({ openapi: '3.1.0', paths: {} });
     const spec = await healthService.fetchOpenApiSpec();
     expect(spec.openapi).toBe('3.1.0');
-    expect(spy).toHaveBeenCalledWith('/openapi.json', expect.objectContaining({ skipAuth: true }));
+    expect(spy).toHaveBeenCalledWith('/docs/json', expect.objectContaining({ skipAuth: true }));
   });
 });

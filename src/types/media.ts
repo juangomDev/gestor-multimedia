@@ -88,6 +88,8 @@ export interface FolderItem extends Partial<Omit<ApiFolder, 'id' | 'name' | 'typ
 export interface BulkActionReport {
   /** Cantidad total de identificadores solicitados en la operación. */
   totalRequested: number;
+  /** Cantidad efectiva procesada por el backend v2 (`deletedCount` / `movedCount`). */
+  processedCount?: number;
   /** Identificadores de activos procesados exitosamente. */
   successful: string[];
   /** Detalles de fallos individuales con el motivo del rechazo. */

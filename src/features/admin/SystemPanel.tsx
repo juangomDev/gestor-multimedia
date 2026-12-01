@@ -2,7 +2,6 @@ import React, { useContext, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import {
-  Activity,
   BookOpen,
   Download,
   ExternalLink,
@@ -12,7 +11,7 @@ import {
   Server,
 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
-import { Badge } from '../../components/ui/Badge';
+import { buttonClasses } from '../../components/ui/buttonClasses';
 import { Input } from '../../components/ui/Input';
 import { useToast } from '../../context/useToast';
 import { useHealthQuery } from '../../queries/useAdminQueries';
@@ -21,7 +20,8 @@ import { healthService } from '../../services/healthService';
 import { storageService } from '../../services/storageService';
 import { ShellContext } from '../shell/shellContextDef';
 import { triggerBlobDownload } from '../forms/formHelpers';
-import { formatDate, formatUptime, validateHttpBaseUrl } from '../../utils/formatters';
+import { formatDate, validateHttpBaseUrl } from '../../utils/formatters';
+import { SystemHealthGrid } from './SystemHealthGrid';
 import styles from './AdminShared.module.css';
 
 type PreviewKind = 'image' | 'table' | 'pdf';
@@ -107,7 +107,7 @@ export const SystemPanel: React.FC = () => {
       triggerBlobDownload(blob, 'openapi.json');
       showToast('Especificación openapi.json descargada.', 'success');
     } catch {
-      showToast('No se pudo descargar /openapi.json del servidor.', 'error');
+      showToast('No se pudo descargar /docs/json del servidor.', 'error');
     } finally {
       setDownloadingSpec(false);
     }
@@ -132,7 +132,7 @@ export const SystemPanel: React.FC = () => {
               label="URL base del servidor API"
               value={baseUrlInput}
               onChange={(e) => setBaseUrlInput(e.target.value)}
-              placeholder="http://localhost:3000"
+              placeholder="http://localhost:8080"
               mono
               required
               data-testid="system-api-url-input"
@@ -172,47 +172,7 @@ export const SystemPanel: React.FC = () => {
           </Button>
         </div>
 
-        <div className={styles.cardGrid}>
-          <div className={`${styles.metricCard} ${styles.spineAccent}`}>
-            <span className={styles.metricLabel}>Estado global</span>
-            <span className={styles.metricValue}>
-              <Badge tone={isInitialHealth ? 'neutral' : health?.status === 'ok' ? 'ok' : 'danger'} mono>
-                {isInitialHealth ? '...' : (health?.status || 'degraded').toUpperCase()}
-              </Badge>
-            </span>
-            <span className={styles.metricSub}>
-              <Activity size={11} aria-hidden="true" /> Latencia: {health?.latencyMs ?? 0} ms
-            </span>
-          </div>
-
-          <div className={styles.metricCard}>
-            <span className={styles.metricLabel}>PostgreSQL</span>
-            <span className={styles.metricValue}>
-              <Badge tone={isInitialHealth ? 'neutral' : health?.db === 'up' ? 'ok' : 'danger'} mono>
-                {isInitialHealth ? '...' : (health?.db || 'down').toUpperCase()}
-              </Badge>
-            </span>
-            <span className={styles.metricSub}>Motor relacional y Prisma</span>
-          </div>
-
-          <div className={styles.metricCard}>
-            <span className={styles.metricLabel}>Almacenamiento</span>
-            <span className={styles.metricValue}>
-              <Badge tone={isInitialHealth ? 'neutral' : health?.storage === 'writable' ? 'ok' : 'danger'} mono>
-                {isInitialHealth ? '...' : (health?.storage || 'unwritable').toUpperCase()}
-              </Badge>
-            </span>
-            <span className={styles.metricSub}>Permiso de escritura en disco</span>
-          </div>
-
-          <div className={styles.metricCard}>
-            <span className={styles.metricLabel}>Tiempo activo</span>
-            <span className={styles.metricValue}>
-              {health?.uptime !== undefined ? formatUptime(health.uptime) : '—'}
-            </span>
-            <span className={styles.metricSub}>Proceso monolith-backend</span>
-          </div>
-        </div>
+        <SystemHealthGrid health={health} isInitialHealth={isInitialHealth} />
       </section>
 
       <section className={styles.sectionCard}>
@@ -258,20 +218,26 @@ export const SystemPanel: React.FC = () => {
           <div>
             <h2 className={styles.sectionTitle}>Documentación interactiva Scalar & OpenAPI 3.1</h2>
             <p className={styles.sectionDesc}>
-              Inspecciona los 75 endpoints de <code>monolith-backend</code> o descarga el contrato JSON completo.
+              Inspecciona los endpoints de <code>monolith-backend</code> o descarga el contrato OpenAPI JSON completo.
             </p>
           </div>
           <div className={styles.filterCluster}>
             <Button variant="secondary" size="sm" icon={<BookOpen size={14} />} onClick={() => setShowScalarFrame((prev) => !prev)} data-testid="system-toggle-scalar-btn">
               {showScalarFrame ? 'Ocultar visor Scalar' : 'Abrir visor Scalar aquí'}
             </Button>
-            <a href={docsUrl} target="_blank" rel="noreferrer">
-              <Button variant="ghost" size="sm" icon={<ExternalLink size={14} />}>/docs</Button>
+            <a
+              href={docsUrl}
+              target="_blank"
+              rel="noreferrer"
+              className={buttonClasses({ variant: 'ghost', size: 'sm', hasLeadingIcon: true })}
+            >
+              <ExternalLink size={14} aria-hidden="true" />
+              <span>/docs</span>
             </a>
             <Button variant="secondary" size="sm" icon={<Download size={14} />} loading={downloadingSpec} onClick={() => void handleDownloadOpenApi()} data-testid="system-download-openapi-btn">
-              Descargar /openapi.json
+              Descargar /docs/json
             </Button>
-            <a href={openApiUrl} target="_blank" rel="noreferrer" className="sr-only">Ver openapi.json</a>
+            <a href={openApiUrl} target="_blank" rel="noreferrer" className="sr-only">Ver /docs/json</a>
           </div>
         </div>
 

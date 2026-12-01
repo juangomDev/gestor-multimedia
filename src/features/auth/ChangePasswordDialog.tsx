@@ -4,6 +4,7 @@ import { Dialog } from '../../components/ui/Dialog';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { authService } from '../../services/authService';
+import { useAuth } from '../../context/useAuth';
 import { useToast } from '../../context/useToast';
 import styles from './ChangePasswordDialog.module.css';
 
@@ -24,6 +25,7 @@ export const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
   open,
   onOpenChange,
 }) => {
+  const { logout } = useAuth();
   const { showToast } = useToast();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -72,8 +74,9 @@ export const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
     setSubmitting(true);
     try {
       await authService.changePassword({ currentPassword, newPassword });
-      showToast('Contraseña actualizada correctamente', 'success');
       handleOpenChange(false);
+      showToast('Contraseña actualizada. Inicia sesión nuevamente por seguridad.', 'success');
+      await logout();
     } catch (err: unknown) {
       const detail = (err as { detail?: string })?.detail;
       const message = err instanceof Error ? err.message : undefined;
@@ -88,7 +91,7 @@ export const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
       open={open}
       onOpenChange={handleOpenChange}
       title="Cambiar contraseña"
-      description="Actualiza tu clave de acceso sin cerrar la sesión actual."
+      description="Al actualizar tu clave se cerrarán tus sesiones activas y deberás iniciar sesión nuevamente."
       size="sm"
     >
       <form onSubmit={handleSubmit} className={styles.form} noValidate>

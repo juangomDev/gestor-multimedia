@@ -181,11 +181,13 @@ export const StorageStatsPanel: React.FC<StorageStatsPanelProps> = ({ enabled = 
         <section className={styles.sectionCard} data-testid="storage-operational-summary">
           <h3 className={styles.sectionTitle}>Resumen operativo del espacio</h3>
           <div className={styles.cardGrid}>
-            <div className={`${styles.metricCard} ${styles.spineAccent}`}>
-              <span className={styles.metricLabel}>Usuarios activos</span>
-              <span className={styles.metricValue}>{summary.activeUsersCount ?? 0}</span>
-              <span className={styles.metricSub}>cuentas habilitadas</span>
-            </div>
+            {typeof summary.activeUsersCount === 'number' ? (
+              <div className={`${styles.metricCard} ${styles.spineAccent}`}>
+                <span className={styles.metricLabel}>Usuarios activos</span>
+                <span className={styles.metricValue}>{summary.activeUsersCount}</span>
+                <span className={styles.metricSub}>cuentas habilitadas</span>
+              </div>
+            ) : null}
             <div className={`${styles.metricCard} ${controls.spineForm}`}>
               <span className={styles.metricLabel}>Formularios</span>
               <span className={styles.metricValue}>{summary.formsCount ?? 0}</span>

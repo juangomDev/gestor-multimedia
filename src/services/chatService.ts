@@ -1,4 +1,5 @@
 import { apiClient } from './apiClient';
+import { parseChatAnswer } from '../core/contracts/v2Contracts';
 import type {
   ApiChatAnswer,
   ApiChatAskInput,
@@ -45,13 +46,23 @@ export class ChatService {
    * Normaliza la respuesta del servidor garantizando `usedAi: boolean`, `sources` y `chartData`.
    */
   private normalizeResponse(raw: Partial<ApiChatAnswer> | null | undefined): ChatResponse {
+    if (!raw || typeof raw !== 'object' || typeof raw.answer !== 'string') {
+      return {
+        answer: raw?.answer || 'No se recibió respuesta del asistente analítico.',
+        foundInSystem: raw?.foundInSystem ?? false,
+        usedAi: Boolean(raw?.usedAi),
+        sources: Array.isArray(raw?.sources) ? raw.sources : [],
+        chartData: null,
+      };
+    }
+    const parsed = parseChatAnswer(raw);
     return {
-      answer: raw?.answer || 'No se recibió respuesta del asistente analítico.',
-      foundInSystem: raw?.foundInSystem ?? false,
-      usedAi: Boolean(raw?.usedAi),
-      sources: Array.isArray(raw?.sources) ? raw.sources : [],
+      answer: parsed.answer,
+      foundInSystem: parsed.foundInSystem,
+      usedAi: parsed.usedAi,
+      sources: parsed.sources,
       chartData:
-        raw?.chartData &&
+        raw.chartData &&
         Array.isArray(raw.chartData.labels) &&
         raw.chartData.labels.length > 0
           ? {
