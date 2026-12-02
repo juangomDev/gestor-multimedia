@@ -22,7 +22,7 @@ export interface DeleteFormDialogProps {
 }
 
 /**
- * Diálogo de confirmación explícita para `DELETE /api/v1/forms/:id`.
+ * Diálogo de confirmación explícita para `DELETE /forms/:id`.
  * Advierte con claridad que se eliminarán en cascada el formulario, todas sus entradas
  * registradas y la tabla abierta vinculada junto a su artefacto `.data.json.gz`.
  */

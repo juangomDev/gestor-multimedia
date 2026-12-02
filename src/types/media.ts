@@ -11,7 +11,7 @@ export type MediaCategory = 'image' | 'table' | 'pdf';
 export type FolderCategory = MediaCategory | 'container';
 
 /**
- * Ficha técnica semántica para imágenes (`PATCH /api/v1/images/:id/metadata`).
+ * Ficha técnica semántica para imágenes (`PATCH /images/:id/metadata`).
  */
 export interface ImageMetadataCard {
   title?: string;
@@ -77,7 +77,7 @@ export interface FolderItem extends Partial<Omit<ApiFolder, 'id' | 'name' | 'typ
     id?: string;
     username?: string;
   };
-  myPermission?: 'ADMIN' | 'READ' | 'EDIT';
+  myPermission?: 'ADMIN' | 'READ' | 'RESOLVE' | 'EDIT';
   isShared?: boolean;
   createdAt: string;
 }
@@ -100,7 +100,7 @@ export interface BulkActionReport {
 }
 
 /**
- * Ficha técnica semántica para documentos PDF (`PATCH /api/v1/pdfs/:id/metadata`).
+ * Ficha técnica semántica para documentos PDF (`PATCH /pdfs/:id/metadata`).
  */
 export interface PdfMetadataCard {
   title?: string;

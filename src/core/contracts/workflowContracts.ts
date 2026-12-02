@@ -12,7 +12,7 @@ const dispatchResponseSchema = z.object({
 
 export type ParsedDispatchResponse = z.infer<typeof dispatchResponseSchema>;
 
-/** Valida `POST /api/v1/forms/entries/:id/dispatch` respetando `dispatched: false`. */
+/** Valida `POST /forms/entries/:id/dispatch` respetando `dispatched: false`. */
 export function parseDispatchResponse(raw: unknown): ParsedDispatchResponse {
   return parseContract(dispatchResponseSchema, raw, 'POST /forms/entries/:id/dispatch');
 }
@@ -56,7 +56,7 @@ export interface ParsedChatAnswer {
   sources: ParsedChatSource[];
 }
 
-/** Valida `POST /api/v1/chat/ask` y `/api/v1/public/chat/ask` con `usedAi`, `name` y `pageNumber`. */
+/** Valida `POST /chat/ask` y `/public/chat/ask` con `usedAi`, `name` y `pageNumber`. */
 export function parseChatAnswer(raw: unknown): ParsedChatAnswer {
   const data = parseContract(chatAnswerSchema, raw, 'POST /chat/ask');
   const sources: ParsedChatSource[] = (data.sources ?? []).map((src) => {

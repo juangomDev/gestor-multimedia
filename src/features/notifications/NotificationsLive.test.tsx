@@ -137,7 +137,7 @@ describe('Notificaciones en Vivo SSE, Bell y NotificationsPopover (Fase 6.1)', (
     expect(await screen.findByText('Nueva entrada en Proveedores')).toBeInTheDocument();
     expect(screen.getByText('Respaldo completado')).toBeInTheDocument();
 
-    // Limpiar notificaciones leídas desde la pestaña Todas (DELETE /api/v1/notifications/read)
+    // Limpiar notificaciones leídas desde la pestaña Todas (DELETE /notifications/read)
     fireEvent.click(screen.getByTestId('notifications-clear-read-btn'));
     await waitFor(() => {
       expect(deleteReadSpy).toHaveBeenCalledTimes(1);

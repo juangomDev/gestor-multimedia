@@ -20,7 +20,7 @@ export type { ChatSource, ChatChartData, ChatResponse, ChatMessage };
  */
 export class ChatService {
   /**
-   * Construye el payload validado para `POST /api/v1/chat/ask` o `POST /api/v1/public/chat/ask`.
+   * Construye el payload validado para `POST /chat/ask` o `POST /public/chat/ask`.
    */
   private buildAskPayload(
     question: string,
@@ -77,7 +77,7 @@ export class ChatService {
   }
 
   /**
-   * Realiza una consulta analítica autenticada con control RBAC (`POST /api/v1/chat/ask`).
+   * Realiza una consulta analítica autenticada con control RBAC (`POST /chat/ask`).
    *
    * @param question Pregunta analítica en lenguaje natural.
    * @param folderId UUID opcional de carpeta para acotar el alcance.
@@ -90,13 +90,13 @@ export class ChatService {
     shortCode?: string | null
   ): Promise<ChatResponse> {
     const payload = this.buildAskPayload(question, folderId, shortCode);
-    const res = await apiClient.post<ApiChatAnswer>('/api/v1/chat/ask', payload);
+    const res = await apiClient.post<ApiChatAnswer>('/chat/ask', payload);
     return this.normalizeResponse(res);
   }
 
   /**
    * Obtiene preguntas sugeridas dinámicas respetando los permisos RBAC del usuario autenticado
-   * (`GET /api/v1/chat/suggestions`).
+   * (`GET /chat/suggestions`).
    *
    * @param folderId UUID opcional de carpeta para acotar las sugerencias.
    * @returns Lista de preguntas sugeridas sobre tablas y PDFs accesibles al usuario.
@@ -107,7 +107,7 @@ export class ChatService {
       params.set('folderId', folderId.trim());
     }
     const qs = params.toString();
-    const endpoint = qs ? `/api/v1/chat/suggestions?${qs}` : '/api/v1/chat/suggestions';
+    const endpoint = qs ? `/chat/suggestions?${qs}` : '/chat/suggestions';
 
     const res = await apiClient.get<ApiChatSuggestionsResponse>(endpoint);
     return Array.isArray(res?.suggestions) ? res.suggestions : [];
@@ -115,7 +115,7 @@ export class ChatService {
 
   /**
    * Obtiene preguntas sugeridas dinámicas generadas a partir de recursos públicos
-   * (`GET /api/v1/public/chat/suggestions`).
+   * (`GET /public/chat/suggestions`).
    *
    * @param folderId UUID opcional de carpeta pública.
    * @returns Lista de preguntas sugeridas.
@@ -127,8 +127,8 @@ export class ChatService {
     }
     const qs = params.toString();
     const endpoint = qs
-      ? `/api/v1/public/chat/suggestions?${qs}`
-      : '/api/v1/public/chat/suggestions';
+      ? `/public/chat/suggestions?${qs}`
+      : '/public/chat/suggestions';
 
     const res = await apiClient.get<ApiChatSuggestionsResponse>(endpoint, {
       skipAuth: true,
@@ -137,7 +137,7 @@ export class ChatService {
   }
 
   /**
-   * Realiza una consulta analítica pública sin autenticación (`POST /api/v1/public/chat/ask`),
+   * Realiza una consulta analítica pública sin autenticación (`POST /public/chat/ask`),
    * restringida a carpetas compartidas con `ai_manager` (con rate-limit e indicador `usedAi`).
    *
    * @param question Pregunta en lenguaje natural.
@@ -151,7 +151,7 @@ export class ChatService {
     shortCode?: string | null
   ): Promise<ChatResponse> {
     const payload = this.buildAskPayload(question, folderId, shortCode);
-    const res = await apiClient.post<ApiChatAnswer>('/api/v1/public/chat/ask', payload, {
+    const res = await apiClient.post<ApiChatAnswer>('/public/chat/ask', payload, {
       skipAuth: true,
     });
     return this.normalizeResponse(res);

@@ -17,9 +17,9 @@ type RawLoginResponse = Partial<UserSession> & { accessToken?: string };
  * Guarda únicamente `{ token, user }` en `sessionStorage` (cero contraseñas, cero `refreshToken` en JS).
  */
 export class AuthService {
-  /** Inicia sesión con `POST /api/v1/auth/login` y persiste la sesión efímera en `sessionStorage`. */
+  /** Inicia sesión con `POST /auth/login` y persiste la sesión efímera en `sessionStorage`. */
   async login(credentials: LoginCredentials): Promise<UserSession> {
-    const raw = await apiClient.post<RawLoginResponse>('/api/v1/auth/login', credentials, {
+    const raw = await apiClient.post<RawLoginResponse>('/auth/login', credentials, {
       skipAuth: true,
       credentials: 'include',
     });
@@ -34,14 +34,14 @@ export class AuthService {
     return session;
   }
 
-  /** Crea un usuario respetando la jerarquía RBAC (`POST /api/v1/users`). */
+  /** Crea un usuario respetando la jerarquía RBAC (`POST /users`). */
   async createUser(input: CreateUserInput): Promise<{ user: User }> {
-    return apiClient.post<{ user: User }>('/api/v1/users', input);
+    return apiClient.post<{ user: User }>('/users', input);
   }
 
-  /** Obtiene el perfil autenticado actual (`GET /api/v1/auth/me`) y sincroniza el usuario en sesión. */
+  /** Obtiene el perfil autenticado actual (`GET /auth/me`) y sincroniza el usuario en sesión. */
   async getMe(): Promise<{ user: User }> {
-    const res = await apiClient.get<{ user: User }>('/api/v1/auth/me');
+    const res = await apiClient.get<{ user: User }>('/auth/me');
     if (res.user) {
       storageService.updateSessionUser(res.user);
     }
@@ -49,21 +49,21 @@ export class AuthService {
   }
 
   /**
-   * Cambia la contraseña del usuario autenticado (`PATCH /api/v1/auth/password`).
+   * Cambia la contraseña del usuario autenticado (`PATCH /auth/password`).
    * En backend v2 esta operación revoca todas las sesiones y limpia la cookie `refreshToken`.
    */
   async changePassword(input: ChangePasswordInput): Promise<ChangePasswordResponse> {
-    return apiClient.patch<ChangePasswordResponse>('/api/v1/auth/password', input);
+    return apiClient.patch<ChangePasswordResponse>('/auth/password', input);
   }
 
-  /** Cierra la sesión en el backend (`POST /api/v1/auth/logout`) y limpia `sessionStorage`. */
+  /** Cierra la sesión en el backend (`POST /auth/logout`) y limpia `sessionStorage`. */
   async logout(): Promise<void> {
     const token = storageService.getToken();
     storageService.saveSession(null);
 
     if (token) {
       try {
-        await apiClient.post<LogoutResponse>('/api/v1/auth/logout', undefined, {
+        await apiClient.post<LogoutResponse>('/auth/logout', undefined, {
           credentials: 'include',
           headers: {
             Authorization: `Bearer ${token}`,

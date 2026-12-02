@@ -103,12 +103,12 @@ function normalizePdf(raw: RawApiPdf, baseUrl: string): PdfItem {
 }
 
 /**
- * Servicio HTTP sin estado para gestión de documentos PDF (`/api/v1/pdfs` y `/p/:short_code`).
+ * Servicio HTTP sin estado para gestión de documentos PDF (`/pdfs` y `/p/:short_code`).
  * Implementa el patrón de doble artefacto binario/texto, metadatos semánticos y RAG documental.
  */
 export class PdfsService {
   /**
-   * Lista documentos PDF desde `GET /api/v1/pdfs` devolviendo items y metadatos de paginación.
+   * Lista documentos PDF desde `GET /pdfs` devolviendo items y metadatos de paginación.
    */
   async listPdfs(options?: FetchPdfsOptions): Promise<PaginatedPdfsResult> {
     const params = new URLSearchParams();
@@ -118,7 +118,7 @@ export class PdfsService {
     if (options?.search && options.search.trim()) params.set('search', options.search.trim());
 
     const qs = params.toString();
-    const endpoint = qs ? `/api/v1/pdfs?${qs}` : '/api/v1/pdfs';
+    const endpoint = qs ? `/pdfs?${qs}` : '/pdfs';
 
     const res = await apiClient.get<{
       data?: RawApiPdf[];
@@ -145,7 +145,7 @@ export class PdfsService {
   }
 
   /**
-   * Sube un nuevo documento PDF mediante `multipart/form-data` (`POST /api/v1/pdfs`).
+   * Sube un nuevo documento PDF mediante `multipart/form-data` (`POST /pdfs`).
    */
   async uploadPdf(file: File, folderId?: string | null): Promise<PdfItem> {
     if (!isSupportedPdfFile(file)) {
@@ -156,13 +156,13 @@ export class PdfsService {
     if (folderId) formData.append('folderId', folderId);
     formData.append('file', file);
 
-    const res = await apiClient.post<RawApiPdf | { pdf: RawApiPdf }>('/api/v1/pdfs', formData);
+    const res = await apiClient.post<RawApiPdf | { pdf: RawApiPdf }>('/pdfs', formData);
     const raw = 'pdf' in res ? res.pdf : res;
     return normalizePdf(raw, storageService.getApiBaseUrl());
   }
 
   /**
-   * Renombra el nombre original de un archivo PDF (`PATCH /api/v1/pdfs/:id`).
+   * Renombra el nombre original de un archivo PDF (`PATCH /pdfs/:id`).
    */
   async renamePdf(id: string, originalName: string): Promise<PdfItem> {
     const trimmed = originalName.trim();
@@ -170,7 +170,7 @@ export class PdfsService {
       throw new Error('El nombre del documento PDF no puede estar vacío');
     }
     const finalName = trimmed.toLowerCase().endsWith('.pdf') ? trimmed : `${trimmed}.pdf`;
-    const res = await apiClient.patch<RawApiPdf | { pdf: RawApiPdf }>(`/api/v1/pdfs/${id}`, {
+    const res = await apiClient.patch<RawApiPdf | { pdf: RawApiPdf }>(`/pdfs/${id}`, {
       originalName: finalName,
     });
     const raw = 'pdf' in res ? res.pdf : res;
@@ -178,7 +178,7 @@ export class PdfsService {
   }
 
   /**
-   * Realiza un reemplazo en caliente (Hot-Swap) preservando ID y `shortCode` (`PUT /api/v1/pdfs/:id`).
+   * Realiza un reemplazo en caliente (Hot-Swap) preservando ID y `shortCode` (`PUT /pdfs/:id`).
    */
   async hotSwapPdf(id: string, file: File): Promise<PdfItem> {
     if (!isSupportedPdfFile(file)) {
@@ -188,17 +188,17 @@ export class PdfsService {
     const formData = new FormData();
     formData.append('file', file);
 
-    const res = await apiClient.put<RawApiPdf | { pdf: RawApiPdf }>(`/api/v1/pdfs/${id}`, formData);
+    const res = await apiClient.put<RawApiPdf | { pdf: RawApiPdf }>(`/pdfs/${id}`, formData);
     const raw = 'pdf' in res ? res.pdf : res;
     return normalizePdf(raw, storageService.getApiBaseUrl());
   }
 
   /**
-   * Actualiza la ficha técnica semántica de un documento PDF (`PATCH /api/v1/pdfs/:id/metadata`).
+   * Actualiza la ficha técnica semántica de un documento PDF (`PATCH /pdfs/:id/metadata`).
    */
   async updatePdfMetadata(id: string, metadata: PdfMetadataCard): Promise<PdfItem> {
     const res = await apiClient.patch<RawApiPdf | { pdf: RawApiPdf }>(
-      `/api/v1/pdfs/${id}/metadata`,
+      `/pdfs/${id}/metadata`,
       metadata
     );
     const raw = 'pdf' in res ? res.pdf : res;
@@ -206,14 +206,14 @@ export class PdfsService {
   }
 
   /**
-   * Destruye lógica y físicamente el documento PDF y su texto comprimido (`DELETE /api/v1/pdfs/:id`).
+   * Destruye lógica y físicamente el documento PDF y su texto comprimido (`DELETE /pdfs/:id`).
    */
   async deletePdf(id: string): Promise<void> {
-    await apiClient.delete(`/api/v1/pdfs/${id}`);
+    await apiClient.delete(`/pdfs/${id}`);
   }
 
   /**
-   * Reasigna un PDF a otra carpeta verificando que sea de tipo `PDF` (`PATCH /api/v1/pdfs/:id/folder`).
+   * Reasigna un PDF a otra carpeta verificando que sea de tipo `PDF` (`PATCH /pdfs/:id/folder`).
    *
    * @param id UUID del documento PDF.
    * @param folderId UUID obligatorio de la carpeta `PDF` de destino.
@@ -224,7 +224,7 @@ export class PdfsService {
       throw new Error('Debe especificar una carpeta PDF de destino válida');
     }
     const res = await apiClient.patch<RawApiPdf | { pdf: RawApiPdf }>(
-      `/api/v1/pdfs/${id}/folder`,
+      `/pdfs/${id}/folder`,
       { folderId }
     );
     const raw = 'pdf' in res ? res.pdf : res;

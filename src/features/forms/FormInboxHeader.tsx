@@ -18,9 +18,9 @@ export interface FormInboxHeaderProps {
   formId: string;
   /** Definición cargada del formulario (opcional durante carga inicial). */
   form: FormDefinition | undefined;
-  /** Habilita configuración (`PATCH /api/v1/forms/:id`) con permiso `EDIT`/`ADMIN`. */
+  /** Habilita configuración (`PATCH /forms/:id`) con permiso `EDIT`/`ADMIN`. */
   canManage: boolean;
-  /** Habilita eliminación (`DELETE /api/v1/forms/:id`): exclusivo del propietario o `ADMIN`. */
+  /** Habilita eliminación (`DELETE /forms/:id`): exclusivo del propietario o `ADMIN`. */
   canDelete?: boolean;
   /** Ruta hacia el dashboard analítico del formulario (visible solo para `ADMIN` y `MANAGER`). */
   reportHref?: string | null;

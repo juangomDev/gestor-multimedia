@@ -49,8 +49,8 @@ const PREFIX_MAP: Record<MediaCategory, 'i' | 't' | 'p'> = {
 };
 
 /**
- * Diálogo reutilizable de reemplazo binario en caliente (Hot-Swap) para Imágenes (`PUT /api/v1/images/:id`),
- * Tablas `.csv/.xlsx/.xls/.json` (`PUT /api/v1/tables/:id`) y PDFs (`PUT /api/v1/pdfs/:id`).
+ * Diálogo reutilizable de reemplazo binario en caliente (Hot-Swap) para Imágenes (`PUT /images/:id`),
+ * Tablas `.csv/.xlsx/.xls/.json` (`PUT /tables/:id`) y PDFs (`PUT /pdfs/:id`).
  * Preserva el `shortCode` público, invalida la caché de React Query y refresca `urlWithVersion`.
  */
 export const HotSwapAssetDialog: React.FC<HotSwapAssetDialogProps> = ({

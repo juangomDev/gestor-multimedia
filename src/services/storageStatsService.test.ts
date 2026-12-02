@@ -7,7 +7,7 @@ describe('storageStatsService', () => {
     vi.clearAllMocks();
   });
 
-  it('obtiene estadísticas de almacenamiento llamando a GET /api/v1/stats/storage', async () => {
+  it('obtiene estadísticas de almacenamiento llamando a GET /stats/storage', async () => {
     const mockStats = {
       isAdmin: true,
       database: {
@@ -46,7 +46,7 @@ describe('storageStatsService', () => {
     const getSpy = vi.spyOn(apiClient, 'get').mockResolvedValueOnce(mockStats as never);
 
     const res = await storageStatsService.fetchStorageStats();
-    expect(getSpy).toHaveBeenCalledWith('/api/v1/stats/storage');
+    expect(getSpy).toHaveBeenCalledWith('/stats/storage');
     expect(res).toEqual(mockStats);
   });
 

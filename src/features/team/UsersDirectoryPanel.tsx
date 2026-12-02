@@ -30,7 +30,7 @@ const ROLE_TONE: Record<Role, 'accent' | 'ok' | 'neutral'> = {
 const PAGE_LIMIT = 25;
 
 /**
- * Directorio RBAC reutilizable de usuarios (`GET /api/v1/users`) empleado en `/team` (`MANAGER`/`ADMIN`)
+ * Directorio RBAC reutilizable de usuarios (`GET /users`) empleado en `/team` (`MANAGER`/`ADMIN`)
  * y `/admin/users` (`ADMIN`). Soporta filtros server-side (`search`, `role`, `isActive`), paginación,
  * alta jerárquica, toggle optimista Activar/Suspender, reseteo de clave y borrado en cascada.
  */

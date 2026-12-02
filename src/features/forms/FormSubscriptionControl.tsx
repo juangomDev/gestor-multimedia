@@ -21,7 +21,7 @@ export interface FormSubscriptionControlProps {
 
 /**
  * Control desplegable Radix Popover para gestionar la suscripción del usuario actual a alertas
- * en vivo del formulario (`GET/POST/DELETE /api/v1/forms/:id/subscribe`) configurando
+ * en vivo del formulario (`GET/POST/DELETE /forms/:id/subscribe`) configurando
  * `notifyOnNewEntry` y `notifyOnResolution`.
  */
 export const FormSubscriptionControl: React.FC<FormSubscriptionControlProps> = ({ formId }) => {

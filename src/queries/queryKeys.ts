@@ -11,7 +11,7 @@ import type { FetchAuditLogsOptions } from '../services/auditService';
 import type { FetchUsersOptions } from '../services/usersService';
 
 /**
- * Parámetros tipados para consultar listados filtrados de carpetas (`GET /api/v1/folders`).
+ * Parámetros tipados para consultar listados filtrados de carpetas (`GET /folders`).
  */
 export interface FolderListQueryParams {
   type?: 'CONTAINER' | 'IMAGE' | 'TABLE' | 'PDF' | FolderCategory | MediaCategory;

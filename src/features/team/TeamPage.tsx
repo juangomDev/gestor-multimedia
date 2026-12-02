@@ -10,7 +10,7 @@ import styles from './TeamPage.module.css';
 /**
  * Vista de Gestión de Equipo (`/team`, accesible para `MANAGER` y `ADMIN`), cargada con `React.lazy`.
  * Incluye pestaña principal de **Colaboradores** (CRUD jerárquico RBAC) y pestaña secundaria
- * de **Actividad y cuota** consumiendo `/api/v1/audit-logs` y `/api/v1/stats/storage` bajo demanda.
+ * de **Actividad y cuota** consumiendo `/audit-logs` y `/stats/storage` bajo demanda.
  */
 export const TeamPage: React.FC = () => {
   const { isAdmin } = useAuth();

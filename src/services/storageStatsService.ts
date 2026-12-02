@@ -30,7 +30,7 @@ export interface DiskStorageStats {
 }
 
 /**
- * Resumen operativo consolidado del espacio devuelto por `GET /api/v1/stats/storage`.
+ * Resumen operativo consolidado del espacio devuelto por `GET /stats/storage`.
  */
 export interface OperationalStorageSummary {
   activeUsersCount?: number;
@@ -51,7 +51,7 @@ export interface FolderStorageStats {
 }
 
 /**
- * Respuesta completa devuelta por `GET /api/v1/stats/storage`.
+ * Respuesta completa devuelta por `GET /stats/storage`.
  */
 export interface StorageStatsResponse {
   isAdmin: boolean;
@@ -68,7 +68,7 @@ export interface StorageStatsResponse {
 
 /**
  * Servicio sin estado para consultar el monitor de almacenamiento, cuotas y salud del disco
- * (`GET /api/v1/stats/storage`).
+ * (`GET /stats/storage`).
  */
 export class StorageStatsService {
   /**
@@ -77,7 +77,7 @@ export class StorageStatsService {
    * @returns Datos de cuotas de disco, pesos por tipo y desglose por carpetas.
    */
   async fetchStorageStats(): Promise<StorageStatsResponse> {
-    return apiClient.get<StorageStatsResponse>('/api/v1/stats/storage');
+    return apiClient.get<StorageStatsResponse>('/stats/storage');
   }
 }
 

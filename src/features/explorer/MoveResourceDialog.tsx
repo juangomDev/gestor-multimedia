@@ -24,7 +24,7 @@ export interface MoveResourceDialogProps {
 }
 
 /**
- * Selector jerárquico basado en `GET /api/v1/folders/tree` que filtra exclusivamente
+ * Selector jerárquico basado en `GET /folders/tree` que filtra exclusivamente
  * carpetas compatibles con el tipo del recurso (`image`, `table` o `pdf`) y permiso `EDIT`/`ADMIN`.
  */
 export const MoveResourceDialog: React.FC<MoveResourceDialogProps> = ({

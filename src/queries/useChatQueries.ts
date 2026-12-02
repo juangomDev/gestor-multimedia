@@ -4,7 +4,7 @@ import { queryKeys } from './queryKeys';
 
 /**
  * Consulta preguntas sugeridas generadas dinámicamente según el alcance RBAC del usuario
- * autenticado (`GET /api/v1/chat/suggestions`).
+ * autenticado (`GET /chat/suggestions`).
  *
  * @param folderId UUID opcional de carpeta para acotar las sugerencias.
  * @param enabled Habilita o difiere la ejecución de la consulta.
@@ -23,7 +23,7 @@ export function useInternalChatSuggestionsQuery(
 
 /**
  * Consulta preguntas sugeridas generadas dinámicamente a partir de recursos accesibles
- * al widget público (`GET /api/v1/public/chat/suggestions`).
+ * al widget público (`GET /public/chat/suggestions`).
  *
  * @param folderId UUID opcional de carpeta para acotar las sugerencias.
  * @param enabled Habilita o difiere la ejecución de la consulta.

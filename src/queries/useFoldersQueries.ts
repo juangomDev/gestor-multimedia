@@ -7,7 +7,7 @@ import type { ApiUpdateFolderInput } from '../types/api';
 import { queryKeys } from './queryKeys';
 
 /**
- * Consulta el árbol jerárquico completo de carpetas en hasta 3 niveles (`GET /api/v1/folders/tree`).
+ * Consulta el árbol jerárquico completo de carpetas en hasta 3 niveles (`GET /folders/tree`).
  *
  * @param enabled Controla si la consulta debe ejecutarse automáticamente.
  */
@@ -20,7 +20,7 @@ export function useFolderTreeQuery(enabled: boolean = true) {
 }
 
 /**
- * Lista las membresías y permisos compartidos sobre una carpeta (`GET /api/v1/folders/:id/shares`).
+ * Lista las membresías y permisos compartidos sobre una carpeta (`GET /folders/:id/shares`).
  *
  * @param folderId UUID de la carpeta.
  * @param enabled Controla si la consulta debe ejecutarse.
@@ -37,7 +37,7 @@ export function useFolderSharesQuery(
 }
 
 /**
- * Mutación para crear una nueva carpeta (`POST /api/v1/folders`) invalidando árbol y listados.
+ * Mutación para crear una nueva carpeta (`POST /folders`) invalidando árbol y listados.
  */
 export function useCreateFolderMutation() {
   const queryClient = useQueryClient();
@@ -53,7 +53,7 @@ export function useCreateFolderMutation() {
 }
 
 /**
- * Mutación para actualizar nombre, color o privacidad de una carpeta (`PATCH /api/v1/folders/:id`).
+ * Mutación para actualizar nombre, color o privacidad de una carpeta (`PATCH /folders/:id`).
  */
 export function useUpdateFolderMutation() {
   const queryClient = useQueryClient();
@@ -67,7 +67,7 @@ export function useUpdateFolderMutation() {
 }
 
 /**
- * Mutación para eliminar una carpeta en cascada (`DELETE /api/v1/folders/:id`).
+ * Mutación para eliminar una carpeta en cascada (`DELETE /folders/:id`).
  * Invalida en paralelo carpetas, activos multimedia y cuotas de almacenamiento.
  */
 export function useDeleteFolderMutation() {
@@ -89,7 +89,7 @@ export function useDeleteFolderMutation() {
 }
 
 /**
- * Mutación para compartir una carpeta con un colaborador o `ai_manager` (`POST /api/v1/folders/:id/shares`).
+ * Mutación para compartir una carpeta con un colaborador o `ai_manager` (`POST /folders/:id/shares`).
  */
 export function useShareFolderMutation(folderId: string) {
   const queryClient = useQueryClient();
@@ -99,7 +99,7 @@ export function useShareFolderMutation(folderId: string) {
       permission = 'READ',
     }: {
       userId: string;
-      permission?: 'READ' | 'EDIT';
+      permission?: 'READ' | 'RESOLVE' | 'EDIT';
     }) => foldersService.shareFolder(folderId, userId, permission),
     onSuccess: async () => {
       await Promise.all([
@@ -112,13 +112,18 @@ export function useShareFolderMutation(folderId: string) {
 }
 
 /**
- * Mutación para alternar permiso `READ <-> EDIT` en una membresía (`PATCH /api/v1/folders/:id/shares/:userId`).
+ * Mutación para alternar permiso `READ <-> EDIT` en una membresía (`PATCH /folders/:id/shares/:userId`).
  */
 export function useUpdateSharePermissionMutation(folderId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ userId, permission }: { userId: string; permission: 'READ' | 'EDIT' }) =>
-      foldersService.updateSharePermission(folderId, userId, permission),
+    mutationFn: ({
+      userId,
+      permission,
+    }: {
+      userId: string;
+      permission: 'READ' | 'RESOLVE' | 'EDIT';
+    }) => foldersService.updateSharePermission(folderId, userId, permission),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.folders.shares(folderId) });
     },
@@ -126,7 +131,7 @@ export function useUpdateSharePermissionMutation(folderId: string) {
 }
 
 /**
- * Mutación para revocar acceso compartido de un usuario (`DELETE /api/v1/folders/:id/shares/:userId`).
+ * Mutación para revocar acceso compartido de un usuario (`DELETE /folders/:id/shares/:userId`).
  */
 export function useRevokeShareMutation(folderId: string) {
   const queryClient = useQueryClient();

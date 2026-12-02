@@ -89,7 +89,7 @@ export class ApiClient {
 
   /** Solicita la renovación del access token JWT compartiendo la cola única de refresco. */
   public async refreshAccessToken(): Promise<string> {
-    return this.refreshQueue.refreshToken(this.resolveUrl('/api/v1/auth/refresh'));
+    return this.refreshQueue.refreshToken(this.resolveUrl('/auth/refresh'));
   }
 
   /**
@@ -98,10 +98,10 @@ export class ApiClient {
    */
   private isAuthRoute(path: string): boolean {
     return (
-      path.includes('/api/v1/auth/login') ||
-      path.includes('/api/v1/auth/refresh') ||
-      path.includes('/api/v1/auth/logout') ||
-      path.includes('/api/v1/auth/password')
+      path.includes('/auth/login') ||
+      path.includes('/auth/refresh') ||
+      path.includes('/auth/logout') ||
+      path.includes('/auth/password')
     );
   }
 
@@ -158,7 +158,7 @@ export class ApiClient {
             return this.request<T>(path, { ...options, _retry: true });
           }
           return this.refreshQueue.handleTokenRefresh<T>(
-            this.resolveUrl('/api/v1/auth/refresh'),
+            this.resolveUrl('/auth/refresh'),
             () => this.request<T>(path, { ...options, _retry: true }),
             apiError
           );
@@ -267,7 +267,7 @@ export class ApiClient {
             return this.download(path, defaultFilename, { ...options, _retry: true });
           }
           return this.refreshQueue.handleTokenRefresh<DownloadResult>(
-            this.resolveUrl('/api/v1/auth/refresh'),
+            this.resolveUrl('/auth/refresh'),
             () => this.download(path, defaultFilename, { ...options, _retry: true }),
             apiError
           );

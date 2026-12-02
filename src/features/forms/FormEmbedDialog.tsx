@@ -24,7 +24,7 @@ export interface FormEmbedDialogProps {
 
 /**
  * Modal "Integrar en web" que expone el endpoint sin autenticación
- * `POST /api/v1/public/forms/:slug/entries` y un snippet `fetch` generado desde
+ * `POST /public/forms/:slug/entries` y un snippet `fetch` generado desde
  * `entryFieldsSchema` listo para copiar.
  */
 export const FormEmbedDialog: React.FC<FormEmbedDialogProps> = ({

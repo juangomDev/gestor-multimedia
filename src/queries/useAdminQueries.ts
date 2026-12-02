@@ -17,7 +17,7 @@ import type { CreateUserInput, User } from '../types/auth';
 import { queryKeys } from './queryKeys';
 
 /**
- * Lista los usuarios visibles según el rol actual (`GET /api/v1/users`).
+ * Lista los usuarios visibles según el rol actual (`GET /users`).
  */
 export function useUsersQuery(enabled: boolean = true) {
   return useQuery({
@@ -29,7 +29,7 @@ export function useUsersQuery(enabled: boolean = true) {
 
 /**
  * Lista usuarios con filtrado (`search`, `role`, `isActive`) y paginación server-side
- * (`GET /api/v1/users`).
+ * (`GET /users`).
  */
 export function useUsersPaginatedQuery(
   options: FetchUsersOptions = {},
@@ -44,7 +44,7 @@ export function useUsersPaginatedQuery(
 }
 
 /**
- * Consulta registros de auditoría filtrables y paginados (`GET /api/v1/audit-logs`).
+ * Consulta registros de auditoría filtrables y paginados (`GET /audit-logs`).
  */
 export function useAuditLogsQuery(
   options: FetchAuditLogsOptions = {},
@@ -59,7 +59,7 @@ export function useAuditLogsQuery(
 }
 
 /**
- * Lista las claves de integración API Keys (`GET /api/v1/api-keys`, exclusivo `ADMIN`).
+ * Lista las claves de integración API Keys (`GET /api-keys`, exclusivo `ADMIN`).
  */
 export function useApiKeysQuery(enabled: boolean = true) {
   return useQuery({
@@ -70,7 +70,7 @@ export function useApiKeysQuery(enabled: boolean = true) {
 }
 
 /**
- * Consulta las métricas de almacenamiento BD, disco físico y top carpetas (`GET /api/v1/stats/storage`).
+ * Consulta las métricas de almacenamiento BD, disco físico y top carpetas (`GET /stats/storage`).
  */
 export function useStorageStatsQuery(enabled: boolean = true) {
   return useQuery({
@@ -93,7 +93,7 @@ export function useHealthQuery(enabled: boolean = true) {
 }
 
 /**
- * Mutación para crear un colaborador o gestor (`POST /api/v1/users`).
+ * Mutación para crear un colaborador o gestor (`POST /users`).
  */
 export function useCreateUserMutation() {
   const queryClient = useQueryClient();
@@ -106,7 +106,7 @@ export function useCreateUserMutation() {
 }
 
 /**
- * Mutación optimista para activar o suspender una cuenta (`PATCH /api/v1/users/:id/status`).
+ * Mutación optimista para activar o suspender una cuenta (`PATCH /users/:id/status`).
  */
 export function useUpdateUserStatusMutation() {
   const queryClient = useQueryClient();
@@ -149,7 +149,7 @@ export function useUpdateUserStatusMutation() {
 }
 
 /**
- * Mutación para restablecer la contraseña de un subordinado (`PATCH /api/v1/users/:id/password`).
+ * Mutación para restablecer la contraseña de un subordinado (`PATCH /users/:id/password`).
  */
 export function useResetUserPasswordMutation() {
   return useMutation({
@@ -159,7 +159,7 @@ export function useResetUserPasswordMutation() {
 }
 
 /**
- * Mutación para eliminar un usuario en cascada (`DELETE /api/v1/users/:id`).
+ * Mutación para eliminar un usuario en cascada (`DELETE /users/:id`).
  */
 export function useDeleteUserMutation() {
   const queryClient = useQueryClient();
@@ -180,7 +180,7 @@ export function useDeleteUserMutation() {
 }
 
 /**
- * Mutación para emitir una nueva API Key (`POST /api/v1/api-keys`).
+ * Mutación para emitir una nueva API Key (`POST /api-keys`).
  */
 export function useCreateApiKeyMutation() {
   const queryClient = useQueryClient();
@@ -194,7 +194,7 @@ export function useCreateApiKeyMutation() {
 
 /**
  * Mutación optimista para actualizar nombre, descripción, cuota o estado activo de una API Key
- * sin revocar su secreto (`PATCH /api/v1/api-keys/:id`).
+ * sin revocar su secreto (`PATCH /api-keys/:id`).
  */
 export function useUpdateApiKeyMutation() {
   const queryClient = useQueryClient();
@@ -224,7 +224,7 @@ export function useUpdateApiKeyMutation() {
 }
 
 /**
- * Mutación para revocar una API Key (`DELETE /api/v1/api-keys/:id`).
+ * Mutación para revocar una API Key (`DELETE /api-keys/:id`).
  */
 export function useDeleteApiKeyMutation() {
   const queryClient = useQueryClient();

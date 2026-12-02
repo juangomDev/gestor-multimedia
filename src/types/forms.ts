@@ -90,7 +90,7 @@ export interface FormDefinition {
 }
 
 /**
- * Parámetros opcionales de consulta para listar definiciones de formularios (`GET /api/v1/forms`).
+ * Parámetros opcionales de consulta para listar definiciones de formularios (`GET /forms`).
  */
 export interface FetchFormsOptions {
   folderId?: string | null;
@@ -116,7 +116,7 @@ export interface CreateFormInput {
 }
 
 /**
- * Payload parcial para actualizar la configuración de un formulario (`PATCH /api/v1/forms/:id`).
+ * Payload parcial para actualizar la configuración de un formulario (`PATCH /forms/:id`).
  */
 export interface UpdateFormInput {
   /** Nuevo título visible del formulario. */
@@ -130,7 +130,7 @@ export interface UpdateFormInput {
 }
 
 /**
- * Resultado devuelto al eliminar un formulario y su tabla vinculada (`DELETE /api/v1/forms/:id`).
+ * Resultado devuelto al eliminar un formulario y su tabla vinculada (`DELETE /forms/:id`).
  */
 export interface DeleteFormResult {
   deleted: boolean;
@@ -138,7 +138,7 @@ export interface DeleteFormResult {
 }
 
 /**
- * Resultado devuelto al eliminar una entrada individual de formulario (`DELETE /api/v1/forms/entries/:id`),
+ * Resultado devuelto al eliminar una entrada individual de formulario (`DELETE /forms/entries/:id`),
  * incluyendo el conteo de filas removidas del artefacto `.data.json.gz` de su tabla abierta vinculada.
  */
 export interface DeleteFormEntryResult {

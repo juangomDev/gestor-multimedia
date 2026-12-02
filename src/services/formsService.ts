@@ -30,7 +30,7 @@ export interface ListEntriesResponse {
  */
 export class FormsService {
   /**
-   * Obtiene la lista de definiciones de formularios registradas (`GET /api/v1/forms`),
+   * Obtiene la lista de definiciones de formularios registradas (`GET /forms`),
    * soportando filtrado opcional por carpeta, búsqueda y paginación.
    *
    * @param options Parámetros opcionales de consulta (`folderId`, `search`, `page`, `limit`).
@@ -44,7 +44,7 @@ export class FormsService {
     if (options?.limit !== undefined) params.set('limit', String(options.limit));
 
     const qs = params.toString();
-    const endpoint = qs ? `/api/v1/forms?${qs}` : '/api/v1/forms';
+    const endpoint = qs ? `/forms?${qs}` : '/forms';
 
     const res = await apiClient.get<
       FormDefinition[] | { data?: FormDefinition[]; forms?: FormDefinition[] }
@@ -54,11 +54,11 @@ export class FormsService {
   }
 
   /**
-   * Obtiene el detalle de un formulario por su UUID o slug amigable (`GET /api/v1/forms/:idOrSlug`).
+   * Obtiene el detalle de un formulario por su UUID o slug amigable (`GET /forms/:idOrSlug`).
    */
   async getForm(idOrSlug: string): Promise<FormDefinition> {
     const res = await apiClient.get<FormDefinition | { data: FormDefinition; form?: FormDefinition }>(
-      `/api/v1/forms/${encodeURIComponent(idOrSlug)}`
+      `/forms/${encodeURIComponent(idOrSlug)}`
     );
     if ('data' in res && res.data) return res.data;
     if ('form' in res && res.form) return res.form;
@@ -66,7 +66,7 @@ export class FormsService {
   }
 
   /**
-   * Registra una nueva definición de formulario dinámico (`POST /api/v1/forms`).
+   * Registra una nueva definición de formulario dinámico (`POST /forms`).
    */
   async createForm(input: CreateFormInput): Promise<FormDefinition> {
     const payload = {
@@ -75,14 +75,14 @@ export class FormsService {
     };
     const res = await apiClient.post<
       FormDefinition | { data?: FormDefinition; form?: FormDefinition }
-    >('/api/v1/forms', payload);
+    >('/forms', payload);
     if ('data' in res && res.data) return res.data;
     if ('form' in res && res.form) return res.form;
     return res as FormDefinition;
   }
 
   /**
-   * Actualiza la configuración editable de un formulario existente (`PATCH /api/v1/forms/:id`):
+   * Actualiza la configuración editable de un formulario existente (`PATCH /forms/:id`):
    * título, estados permitidos, bandera `autoResolveWithAi` y URL webhook `externalTargetUrl`.
    *
    * @param formId UUID del formulario a actualizar.
@@ -92,7 +92,7 @@ export class FormsService {
   async updateForm(formId: string, input: UpdateFormInput): Promise<FormDefinition> {
     const res = await apiClient.patch<
       FormDefinition | { data?: FormDefinition; form?: FormDefinition }
-    >(`/api/v1/forms/${encodeURIComponent(formId)}`, input);
+    >(`/forms/${encodeURIComponent(formId)}`, input);
     if ('data' in res && res.data) return res.data;
     if ('form' in res && res.form) return res.form;
     return res as FormDefinition;
@@ -100,7 +100,7 @@ export class FormsService {
 
   /**
    * Elimina permanentemente un formulario, sus entradas en cascada y la tabla abierta vinculada
-   * junto a su artefacto físico `.data.json.gz` (`DELETE /api/v1/forms/:id`).
+   * junto a su artefacto físico `.data.json.gz` (`DELETE /forms/:id`).
    *
    * @param formId UUID del formulario a eliminar.
    * @returns Confirmación `{ deleted, id }`.
@@ -108,7 +108,7 @@ export class FormsService {
   async deleteForm(formId: string): Promise<DeleteFormResult> {
     const res = await apiClient.delete<
       DeleteFormResult | { data?: DeleteFormResult } | undefined
-    >(`/api/v1/forms/${encodeURIComponent(formId)}`);
+    >(`/forms/${encodeURIComponent(formId)}`);
     const payload = res && 'data' in res && res.data ? res.data : (res as DeleteFormResult | undefined);
     return {
       deleted: payload?.deleted ?? true,
@@ -118,7 +118,7 @@ export class FormsService {
 
   /**
    * Obtiene la bandeja de entradas de un formulario con filtros mensuales y por estado
-   * (`GET /api/v1/forms/:formId/entries`).
+   * (`GET /forms/:formId/entries`).
    */
   async listEntries(formId: string, options?: ListEntriesOptions): Promise<ListEntriesResponse> {
     const params = new URLSearchParams();
@@ -129,8 +129,8 @@ export class FormsService {
 
     const qs = params.toString();
     const endpoint = qs
-      ? `/api/v1/forms/${formId}/entries?${qs}`
-      : `/api/v1/forms/${formId}/entries`;
+      ? `/forms/${formId}/entries?${qs}`
+      : `/forms/${formId}/entries`;
 
     const res = await apiClient.get<
       | {
@@ -165,21 +165,21 @@ export class FormsService {
 
   /**
    * Sella de forma inmutable una entrada asignando dictamen y payload de resolución Write-Once
-   * (`PATCH /api/v1/forms/entries/:entryId/resolve`).
+   * (`PATCH /forms/entries/:entryId/resolve`).
    */
   async resolveEntry(entryId: string, input: ResolveEntryInput): Promise<FormEntry> {
     const res = await apiClient.patch<
       FormEntry | { data?: FormEntry; entry?: FormEntry }
-    >(`/api/v1/forms/entries/${entryId}/resolve`, input);
+    >(`/forms/entries/${entryId}/resolve`, input);
     if ('data' in res && res.data) return res.data;
     if ('entry' in res && res.entry) return res.entry;
     return res as FormEntry;
   }
 
-  /** Obtiene el detalle de una entrada individual (`GET /api/v1/forms/entries/:entryId`). */
+  /** Obtiene el detalle de una entrada individual (`GET /forms/entries/:entryId`). */
   async getFormEntry(entryId: string): Promise<FormEntry> {
     const res = await apiClient.get<FormEntry | { entry?: FormEntry; data?: FormEntry }>(
-      `/api/v1/forms/entries/${encodeURIComponent(entryId)}`
+      `/forms/entries/${encodeURIComponent(entryId)}`
     );
     if (res && typeof res === 'object' && 'entry' in res && res.entry) return res.entry;
     if (res && typeof res === 'object' && 'data' in res && res.data) return res.data;
@@ -188,11 +188,11 @@ export class FormsService {
 
   /**
    * Despacha a demanda una entrada sellada hacia el webhook configurado en `externalTargetUrl`
-   * (`POST /api/v1/forms/entries/:entryId/dispatch`), validando `{ dispatched, statusCode?, error? }`.
+   * (`POST /forms/entries/:entryId/dispatch`), validando `{ dispatched, statusCode?, error? }`.
    */
   async dispatchEntry(entryId: string): Promise<DispatchResult> {
     const res = await apiClient.post<unknown>(
-      `/api/v1/forms/entries/${encodeURIComponent(entryId)}/dispatch`,
+      `/forms/entries/${encodeURIComponent(entryId)}/dispatch`,
       {}
     );
     const payload =
@@ -205,7 +205,7 @@ export class FormsService {
   /**
    * Elimina permanentemente una entrada individual de formulario (en cualquier estado `NEW`, `VALID`
    * o `INVALID`) y sincroniza la tabla abierta vinculada eliminando todas sus filas asociadas
-   * (`DELETE /api/v1/forms/entries/:entryId`). Exclusivo del propietario de la carpeta o `ADMIN`.
+   * (`DELETE /forms/entries/:entryId`). Exclusivo del propietario de la carpeta o `ADMIN`.
    *
    * @param entryId UUID de la entrada a eliminar.
    * @returns Confirmación `{ deleted, id, formId, removedTableRows }`.
@@ -213,7 +213,7 @@ export class FormsService {
   async deleteEntry(entryId: string): Promise<DeleteFormEntryResult> {
     const res = await apiClient.delete<
       DeleteFormEntryResult | { data?: DeleteFormEntryResult } | undefined
-    >(`/api/v1/forms/entries/${encodeURIComponent(entryId)}`);
+    >(`/forms/entries/${encodeURIComponent(entryId)}`);
     const payload =
       res && 'data' in res && res.data ? res.data : (res as DeleteFormEntryResult | undefined);
     return {
@@ -236,12 +236,12 @@ export class FormsService {
     params.set('format', format);
     if (options?.month) params.set('month', options.month);
     if (options?.status && options.status !== 'ALL') params.set('status', options.status);
-    return `/api/v1/forms/${formId}/export?${params.toString()}`;
+    return `/forms/${formId}/export?${params.toString()}`;
   }
 
   /**
    * Descarga con autenticación Bearer la exportación de entradas en formato Excel o CSV
-   * (`GET /api/v1/forms/:formId/export`).
+   * (`GET /forms/:formId/export`).
    */
   async downloadExport(
     formId: string,

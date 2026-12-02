@@ -16,7 +16,7 @@ import {
 export { normalizeFolder, flattenFolderTree, getFolderPathLabel, getFolderDepth };
 
 /**
- * Payload de entrada para crear una carpeta (`POST /api/v1/folders`).
+ * Payload de entrada para crear una carpeta (`POST /folders`).
  * Soporta tanto `'CONTAINER' | 'IMAGE' | 'TABLE' | 'PDF'` como `'container' | 'image' | 'table' | 'pdf'`.
  */
 export interface CreateFolderPayload {
@@ -33,7 +33,7 @@ export interface CreateFolderPayload {
  */
 export class FoldersService {
   /**
-   * Obtiene el listado de carpetas desde PostgreSQL respetando reglas de privacidad (`GET /api/v1/folders`).
+   * Obtiene el listado de carpetas desde PostgreSQL respetando reglas de privacidad (`GET /folders`).
    */
   async fetchFolders(
     type?: 'CONTAINER' | 'IMAGE' | 'TABLE' | 'PDF' | FolderCategory | MediaCategory,
@@ -50,35 +50,35 @@ export class FoldersService {
     if (parentId) params.set('parentId', parentId);
 
     const qs = params.toString();
-    const endpoint = qs ? `/api/v1/folders?${qs}` : '/api/v1/folders';
+    const endpoint = qs ? `/folders?${qs}` : '/folders';
 
     const res = await apiClient.get<ApiFolderListResponse>(endpoint);
     return (res.folders || []).map((f) => normalizeFolder(f));
   }
 
   /**
-   * Obtiene el árbol jerárquico completo de hasta 3 niveles (`GET /api/v1/folders/tree`).
+   * Obtiene el árbol jerárquico completo de hasta 3 niveles (`GET /folders/tree`).
    */
   async fetchFolderTree(): Promise<FolderItem[]> {
     const res = await apiClient.get<{
       tree?: Record<string, unknown>[];
       folders?: Record<string, unknown>[];
-    }>('/api/v1/folders/tree');
+    }>('/folders/tree');
     return (res.tree || res.folders || []).map((node) => normalizeFolder(node));
   }
 
   /**
-   * Obtiene el detalle de una carpeta específica por su UUID (`GET /api/v1/folders/:id`).
+   * Obtiene el detalle de una carpeta específica por su UUID (`GET /folders/:id`).
    */
   async getFolderById(id: string): Promise<FolderItem> {
     const res = await apiClient.get<{ folder?: ApiFolder } & Partial<ApiFolder>>(
-      `/api/v1/folders/${id}`
+      `/folders/${id}`
     );
     return normalizeFolder(res?.folder || res);
   }
 
   /**
-   * Crea una nueva carpeta (`CONTAINER`, `IMAGE`, `TABLE` o `PDF`) en PostgreSQL (`POST /api/v1/folders`).
+   * Crea una nueva carpeta (`CONTAINER`, `IMAGE`, `TABLE` o `PDF`) en PostgreSQL (`POST /folders`).
    */
   async createFolder(payload: CreateFolderPayload): Promise<FolderItem> {
     const rawUpper = payload.type.toUpperCase();
@@ -98,35 +98,35 @@ export class FoldersService {
     };
     if (payload.parentId !== undefined) body.parentId = payload.parentId;
     const res = await apiClient.post<{ folder?: ApiFolder } & Partial<ApiFolder>>(
-      '/api/v1/folders',
+      '/folders',
       body
     );
     return normalizeFolder(res?.folder || res);
   }
 
   /**
-   * Actualiza las propiedades de una carpeta existente: nombre, color o privacidad (`PATCH /api/v1/folders/:id`).
+   * Actualiza las propiedades de una carpeta existente: nombre, color o privacidad (`PATCH /folders/:id`).
    */
   async updateFolder(id: string, payload: ApiUpdateFolderInput): Promise<FolderItem> {
     const res = await apiClient.patch<{ folder?: ApiFolder } & Partial<ApiFolder>>(
-      `/api/v1/folders/${id}`,
+      `/folders/${id}`,
       payload
     );
     return normalizeFolder(res?.folder || res);
   }
 
   /**
-   * Elimina una carpeta en cascada física y lógica (`DELETE /api/v1/folders/:id`).
+   * Elimina una carpeta en cascada física y lógica (`DELETE /folders/:id`).
    */
   async deleteFolder(id: string): Promise<{ message: string; deletedCount: number }> {
     const res = await apiClient.delete<{ message: string; deletedCount: number }>(
-      `/api/v1/folders/${id}`
+      `/folders/${id}`
     );
     return res ?? { message: 'Carpeta eliminada exitosamente', deletedCount: 0 };
   }
 
   /**
-   * Reasigna una imagen a otra carpeta de tipo `IMAGE` en PostgreSQL (`PATCH /api/v1/images/:id/folder`).
+   * Reasigna una imagen a otra carpeta de tipo `IMAGE` en PostgreSQL (`PATCH /images/:id/folder`).
    */
   async moveImageToFolder(
     imageId: string,
@@ -136,14 +136,14 @@ export class FoldersService {
       throw new Error('Debes indicar una carpeta destino válida para mover la imagen');
     }
     const res = await apiClient.patch<{ image?: { id?: string; folderId?: string } }>(
-      `/api/v1/images/${imageId}/folder`,
+      `/images/${imageId}/folder`,
       { folderId }
     );
     return res?.image || { id: imageId, folderId };
   }
 
   /**
-   * Reasigna una tabla/dataset a otra carpeta de tipo `TABLE` en PostgreSQL (`PATCH /api/v1/tables/:id/folder`).
+   * Reasigna una tabla/dataset a otra carpeta de tipo `TABLE` en PostgreSQL (`PATCH /tables/:id/folder`).
    */
   async moveTableToFolder(
     tableId: string,
@@ -153,29 +153,29 @@ export class FoldersService {
       throw new Error('Debes indicar una carpeta destino válida para mover la tabla');
     }
     const res = await apiClient.patch<{ table?: { id?: string; folderId?: string } }>(
-      `/api/v1/tables/${tableId}/folder`,
+      `/tables/${tableId}/folder`,
       { folderId }
     );
     return res?.table || { id: tableId, folderId };
   }
 
   /**
-   * Comparte una carpeta con un colaborador asignándole permiso inicial (`POST /api/v1/folders/:id/shares`).
+   * Comparte una carpeta con un colaborador asignándole permiso inicial (`POST /folders/:id/shares`).
    */
   async shareFolder(
     folderId: string,
     userId: string,
-    permission: 'READ' | 'EDIT' = 'READ'
+    permission: 'READ' | 'RESOLVE' | 'EDIT' = 'READ'
   ): Promise<ApiFolderShare> {
     const res = await apiClient.post<{ share: ApiFolderShare }>(
-      `/api/v1/folders/${folderId}/shares`,
+      `/folders/${folderId}/shares`,
       { userId, permission }
     );
     return res.share;
   }
 
   /**
-   * Lista todos los colaboradores que tienen acceso compartido a una carpeta (`GET /api/v1/folders/:id/shares`).
+   * Lista todos los colaboradores que tienen acceso compartido a una carpeta (`GET /folders/:id/shares`).
    */
   async listShares(folderId: string): Promise<ApiFolderShare[]> {
     const res = await this.listSharesWithMeta(folderId);
@@ -193,7 +193,7 @@ export class FoldersService {
     const res = await apiClient.get<{
       shares?: ApiFolderShare[];
       aiManagerTarget?: { id: string; username: string } | null;
-    }>(`/api/v1/folders/${folderId}/shares`);
+    }>(`/folders/${folderId}/shares`);
     return {
       shares: res.shares || [],
       aiManagerTarget: res.aiManagerTarget ?? null,
@@ -201,26 +201,26 @@ export class FoldersService {
   }
 
   /**
-   * Modifica el permiso (`READ` <-> `EDIT`) de un colaborador en una carpeta (`PATCH /api/v1/folders/:id/shares/:userId`).
+   * Modifica el permiso (`READ` <-> `EDIT`) de un colaborador en una carpeta (`PATCH /folders/:id/shares/:userId`).
    */
   async updateSharePermission(
     folderId: string,
     userId: string,
-    permission: 'READ' | 'EDIT'
+    permission: 'READ' | 'RESOLVE' | 'EDIT'
   ): Promise<ApiFolderShare> {
     const res = await apiClient.patch<{ share: ApiFolderShare }>(
-      `/api/v1/folders/${folderId}/shares/${userId}`,
+      `/folders/${folderId}/shares/${userId}`,
       { permission }
     );
     return res.share;
   }
 
   /**
-   * Revoca y expulsa el acceso de un colaborador sobre una carpeta (`DELETE /api/v1/folders/:id/shares/:userId`).
+   * Revoca y expulsa el acceso de un colaborador sobre una carpeta (`DELETE /folders/:id/shares/:userId`).
    */
   async revokeShare(folderId: string, userId: string): Promise<{ revoked: boolean }> {
     const res = await apiClient.delete<{ revoked: boolean }>(
-      `/api/v1/folders/${folderId}/shares/${userId}`
+      `/folders/${folderId}/shares/${userId}`
     );
     return res ?? { revoked: true };
   }

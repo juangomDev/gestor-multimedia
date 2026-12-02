@@ -27,8 +27,8 @@ export type ChatChartData = NonNullable<ApiChatAnswer['chartData']>;
 
 /**
  * Respuesta normalizada de una consulta analítica al motor RAG (Fase 21).
- * Incluye el indicador explícito `usedAi: boolean` devuelto por `/api/v1/chat/ask`
- * y `/api/v1/public/chat/ask`.
+ * Incluye el indicador explícito `usedAi: boolean` devuelto por `/chat/ask`
+ * y `/public/chat/ask`.
  */
 export interface ChatResponse {
   answer: string;

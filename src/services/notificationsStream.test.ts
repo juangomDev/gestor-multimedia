@@ -83,7 +83,7 @@ describe('notificationsStream (v2 — fetch + ReadableStream SSE con Authorizati
 
     expect(onConnected).toHaveBeenCalledTimes(1);
     const [calledUrl, calledInit] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(calledUrl).toBe('http://localhost:3000/api/v1/notifications/stream');
+    expect(calledUrl).toBe('http://localhost:3000/notifications/stream');
     expect(calledUrl).not.toContain('token=');
     expect(calledInit.credentials).toBe('include');
     expect((calledInit.headers as Record<string, string>).Authorization).toBe(

@@ -32,7 +32,7 @@ export interface CreateApiKeyInput {
 
 /**
  * Payload parcial para actualizar una API Key existente sin revocar su secreto
- * (`PATCH /api/v1/api-keys/:id`).
+ * (`PATCH /api-keys/:id`).
  */
 export interface UpdateApiKeyInput {
   name?: string;
@@ -42,7 +42,7 @@ export interface UpdateApiKeyInput {
 }
 
 /**
- * Servicio para la administración dinámica de claves de integración API (`/api/v1/api-keys`)
+ * Servicio para la administración dinámica de claves de integración API (`/api-keys`)
  * exclusivo para usuarios con rol `ADMIN`.
  */
 export class ApiKeysService {
@@ -51,7 +51,7 @@ export class ApiKeysService {
    * @returns Lista de claves con sus prefijos y estadísticas de uso.
    */
   async listApiKeys(): Promise<ApiKeyItem[]> {
-    const res = await apiClient.get<{ keys?: ApiKeyItem[] } | ApiKeyItem[]>('/api/v1/api-keys');
+    const res = await apiClient.get<{ keys?: ApiKeyItem[] } | ApiKeyItem[]>('/api-keys');
     if (Array.isArray(res)) {
       return res;
     }
@@ -64,12 +64,12 @@ export class ApiKeysService {
    * @returns Clave creada con el campo secreto `key`.
    */
   async createApiKey(payload: CreateApiKeyInput): Promise<ApiKeyCreatedResponse> {
-    return apiClient.post<ApiKeyCreatedResponse>('/api/v1/api-keys', payload);
+    return apiClient.post<ApiKeyCreatedResponse>('/api-keys', payload);
   }
 
   /**
    * Actualiza configuración o estado activo/pausado de una API Key sin revocar la llave criptográfica
-   * (`PATCH /api/v1/api-keys/:id`).
+   * (`PATCH /api-keys/:id`).
    *
    * @param id UUID de la clave a actualizar.
    * @param payload Campos parciales (`name`, `description`, `rateLimit`, `isActive`).
@@ -77,7 +77,7 @@ export class ApiKeysService {
    */
   async updateApiKey(id: string, payload: UpdateApiKeyInput): Promise<ApiKeyItem> {
     const res = await apiClient.patch<ApiKeyItem | { key?: ApiKeyItem; data?: ApiKeyItem }>(
-      `/api/v1/api-keys/${encodeURIComponent(id)}`,
+      `/api-keys/${encodeURIComponent(id)}`,
       payload
     );
     if ('data' in res && res.data) return res.data;
@@ -90,7 +90,7 @@ export class ApiKeysService {
    * @param id UUID de la clave a revocar.
    */
   async deleteApiKey(id: string): Promise<void> {
-    await apiClient.delete(`/api/v1/api-keys/${id}`);
+    await apiClient.delete(`/api-keys/${id}`);
   }
 }
 

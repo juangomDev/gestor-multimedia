@@ -67,7 +67,7 @@ describe('imagesService (v2 — Subida, Listado, Variantes WebP, Rename, Hot-Swa
     });
 
     expect(getSpy).toHaveBeenCalledWith(
-      '/api/v1/images?page=2&limit=12&folderId=folder-abc&search=banner_header'
+      '/images?page=2&limit=12&folderId=folder-abc&search=banner_header'
     );
     expect(items).toHaveLength(1);
     expect(items[0].url).toBe('http://app.sslip.io/i/pg001');
@@ -119,7 +119,7 @@ describe('imagesService (v2 — Subida, Listado, Variantes WebP, Rename, Hot-Swa
     });
 
     const renamed = await imagesService.renameImage('img-10', '  nuevo-banner.png  ');
-    expect(patchSpy).toHaveBeenCalledWith('/api/v1/images/img-10', {
+    expect(patchSpy).toHaveBeenCalledWith('/images/img-10', {
       originalName: 'nuevo-banner.png',
     });
     expect(renamed.originalName).toBe('nuevo-banner.png');
@@ -137,23 +137,23 @@ describe('imagesService (v2 — Subida, Listado, Variantes WebP, Rename, Hot-Swa
     });
 
     const replaced = await imagesService.replaceImage('img-20', newFile);
-    expect(putSpy).toHaveBeenCalledWith('/api/v1/images/img-20', expect.any(FormData));
+    expect(putSpy).toHaveBeenCalledWith('/images/img-20', expect.any(FormData));
     expect(replaced.shortCode).toBe('keep777');
     expect(replaced.urlWithVersion).toContain('?v=1730339999000');
   });
 
-  it('deleteImage() llama a DELETE /api/v1/images/:id y propaga errores HTTP', async () => {
+  it('deleteImage() llama a DELETE /images/:id y propaga errores HTTP', async () => {
     const deleteSpy = vi
       .spyOn(apiClient, 'delete')
       .mockResolvedValueOnce(undefined)
       .mockRejectedValueOnce(new ApiError(403, 'FORBIDDEN', 'Sin permisos'));
 
     await imagesService.deleteImage('img-to-del');
-    expect(deleteSpy).toHaveBeenCalledWith('/api/v1/images/img-to-del');
+    expect(deleteSpy).toHaveBeenCalledWith('/images/img-to-del');
     await expect(imagesService.deleteImage('img-to-del')).rejects.toThrow('Sin permisos');
   });
 
-  it('updateImageMetadata() llama a PATCH /api/v1/images/:id/metadata y getImageDownloadUrl() añade ?download=true', async () => {
+  it('updateImageMetadata() llama a PATCH /images/:id/metadata y getImageDownloadUrl() añade ?download=true', async () => {
     storageService.setApiBaseUrl('http://localhost:3000');
     expect(imagesService.getImageDownloadUrl('img77')).toBe(
       'http://localhost:3000/i/img77?download=true'
@@ -184,7 +184,7 @@ describe('imagesService (v2 — Subida, Listado, Variantes WebP, Rename, Hot-Swa
       custom: { fotografo: 'Ana Ruiz' },
     });
 
-    expect(patchSpy).toHaveBeenCalledWith('/api/v1/images/img-77/metadata', {
+    expect(patchSpy).toHaveBeenCalledWith('/images/img-77/metadata', {
       title: 'Portada 2026',
       alt: 'Fotografía editorial principal',
       description: 'Uso aprobado en prensa',

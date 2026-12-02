@@ -64,7 +64,7 @@ describe('ImageInspectorDialog, RenameAssetDialog y HotSwapAssetDialog (Fase 5.1
     expect(img.className).toContain('imageZoomLarge');
   });
 
-  it('renombra la imagen usando RenameAssetDialog (PATCH /api/v1/images/:id)', async () => {
+  it('renombra la imagen usando RenameAssetDialog (PATCH /images/:id)', async () => {
     const renameSpy = vi.spyOn(imagesService, 'renameImage').mockResolvedValue({
       ...IMAGE_FIXTURE,
       originalName: 'portada-final.png',
@@ -83,7 +83,7 @@ describe('ImageInspectorDialog, RenameAssetDialog y HotSwapAssetDialog (Fase 5.1
     expect(await screen.findByText('portada-final.png')).toBeInTheDocument();
   });
 
-  it('valida formato y ejecuta Hot-Swap (PUT /api/v1/images/:id) refrescando urlWithVersion', async () => {
+  it('valida formato y ejecuta Hot-Swap (PUT /images/:id) refrescando urlWithVersion', async () => {
     const replaceSpy = vi.spyOn(imagesService, 'replaceImage').mockResolvedValue({
       ...IMAGE_FIXTURE,
       urlWithVersion: 'http://localhost:3000/i/img01?v=9999',
@@ -114,7 +114,7 @@ describe('ImageInspectorDialog, RenameAssetDialog y HotSwapAssetDialog (Fase 5.1
     });
   });
 
-  it('elimina la imagen tras confirmación inline (DELETE /api/v1/images/:id)', async () => {
+  it('elimina la imagen tras confirmación inline (DELETE /images/:id)', async () => {
     const deleteSpy = vi.spyOn(imagesService, 'deleteImage').mockResolvedValue(undefined);
     const onOpenChange = vi.fn();
 
@@ -128,7 +128,7 @@ describe('ImageInspectorDialog, RenameAssetDialog y HotSwapAssetDialog (Fase 5.1
     });
   });
 
-  it('expone enlace ?download=true y guarda la ficha técnica vía PATCH /api/v1/images/:id/metadata', async () => {
+  it('expone enlace ?download=true y guarda la ficha técnica vía PATCH /images/:id/metadata', async () => {
     const metaSpy = vi.spyOn(imagesService, 'updateImageMetadata').mockResolvedValue({
       ...IMAGE_FIXTURE,
       metadataCard: {

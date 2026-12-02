@@ -118,7 +118,7 @@ describe('PdfViewerDialog y PdfMetadataDialog (Fase 5.3)', () => {
     expect(await screen.findByTestId('pdf-scanned-warning')).toHaveTextContent(/escaneado/i);
   });
 
-  it('actualiza metadatos del PDF según OpenAPI (title, description, summary, tags, keywords) vía PATCH /api/v1/pdfs/:id/metadata', async () => {
+  it('actualiza metadatos del PDF según OpenAPI (title, description, summary, tags, keywords) vía PATCH /pdfs/:id/metadata', async () => {
     const updateMetaSpy = vi.spyOn(pdfsService, 'updatePdfMetadata').mockResolvedValue({
       ...PDF_FIXTURE,
       metadataCard: {

@@ -23,7 +23,7 @@ export interface ResetPasswordDialogProps {
 }
 
 /**
- * Modal de restablecimiento forzado de contraseña (`PATCH /api/v1/users/:id/password`)
+ * Modal de restablecimiento forzado de contraseña (`PATCH /users/:id/password`)
  * con generador aleatorio seguro y copia al portapapeles.
  */
 export const ResetPasswordDialog: React.FC<ResetPasswordDialogProps> = ({

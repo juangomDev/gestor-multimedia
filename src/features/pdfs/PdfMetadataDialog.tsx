@@ -16,7 +16,7 @@ export interface PdfMetadataDialogProps {
   open: boolean;
   /** Callback de cierre. */
   onOpenChange: (open: boolean) => void;
-  /** UUID del documento PDF (`PATCH /api/v1/pdfs/:id/metadata`). */
+  /** UUID del documento PDF (`PATCH /pdfs/:id/metadata`). */
   pdfId: string;
   /** Nombre visible del documento. */
   pdfName: string;
@@ -28,7 +28,7 @@ export interface PdfMetadataDialogProps {
 
 /**
  * Editor de ficha técnica documental para PDFs (`title`, `description`, `summary`, `tags`
- * y `keywords`) alineado al contrato OpenAPI de `PATCH /api/v1/pdfs/:id/metadata`.
+ * y `keywords`) alineado al contrato OpenAPI de `PATCH /pdfs/:id/metadata`.
  */
 export const PdfMetadataDialog: React.FC<PdfMetadataDialogProps> = ({
   open,

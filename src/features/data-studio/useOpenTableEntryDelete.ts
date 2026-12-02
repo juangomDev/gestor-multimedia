@@ -20,7 +20,7 @@ const IGNORED_SUMMARY_KEYS = new Set([
 
 /**
  * Datos mínimos de una fila de tabla abierta seleccionada para eliminación vía
- * `DELETE /api/v1/forms/entries/:id`.
+ * `DELETE /forms/entries/:id`.
  */
 export interface OpenTableEntryTarget {
   /** UUID de la entrada (`FormEntry.id`) resuelto desde `row.entryId` o `row.id`. */

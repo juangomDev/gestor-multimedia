@@ -28,7 +28,7 @@ const ROLE_LABELS: Record<Role, string> = {
 };
 
 /**
- * Modal de creación de usuarios (`POST /api/v1/users`) que aplica la jerarquía RBAC:
+ * Modal de creación de usuarios (`POST /users`) que aplica la jerarquía RBAC:
  * - `MANAGER`: únicamente puede crear `COLLABORATOR`.
  * - `ADMIN`: puede crear `COLLABORATOR` o `MANAGER`.
  */

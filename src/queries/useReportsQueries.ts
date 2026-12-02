@@ -6,7 +6,7 @@ import { queryKeys } from './queryKeys';
 const LIVE_REPORT_REFETCH_MS = 30_000;
 
 /**
- * Consulta el resumen consolidado de todos los formularios visibles (`GET /api/v1/forms/reports/overview`).
+ * Consulta el resumen consolidado de todos los formularios visibles (`GET /forms/reports/overview`).
  * Mantiene refresco automático cada 30s únicamente cuando el período consultado sigue abierto (`!isClosed`)
  * y la pestaña está activa; los períodos cerrados permanecen estáticos como foto al cierre.
  */
@@ -29,7 +29,7 @@ export function useFormsReportsOverviewQuery(
 }
 
 /**
- * Consulta el reporte analítico completo de un formulario individual (`GET /api/v1/forms/:id/report`).
+ * Consulta el reporte analítico completo de un formulario individual (`GET /forms/:id/report`).
  * Refresca en vivo cada 30s solo en períodos abiertos (`!isClosed`) y se apoya en invalidación SSE.
  */
 export function useFormAnalyticalReportQuery(

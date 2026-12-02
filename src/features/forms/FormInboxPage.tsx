@@ -13,6 +13,7 @@ import {
 } from '../../queries/useFormsQueries';
 import { formsService } from '../../services/formsService';
 import { useFolderWriteAccess } from '../explorer/useFolderWriteAccess';
+import { useFolderResolveAccess } from '../explorer/useFolderResolveAccess';
 import { useFolderOwnerAccess } from '../explorer/useFolderOwnerAccess';
 import { FormInboxHeader } from './FormInboxHeader';
 import { FormInboxStatsStrip } from './FormInboxStatsStrip';
@@ -32,7 +33,7 @@ const STATUS_TABS: Array<{ value: StatusFilter; label: string }> = [
 ];
 
 /**
- * Bandeja mensual, gestión (`PATCH`/`DELETE /api/v1/forms/:id`) y resolución **Write-Once**
+ * Bandeja mensual, gestión (`PATCH`/`DELETE /forms/:id`) y resolución **Write-Once**
  * de Formularios Dinámicos (`/folder/:folderId/forms/:formId`), cargada con `React.lazy`.
  */
 export const FormInboxPage: React.FC = () => {
@@ -82,7 +83,8 @@ export const FormInboxPage: React.FC = () => {
   );
   const dispatchMutation = useDispatchFormEntryMutation(resolvedFormId);
   const targetFolderId = folderId || form?.folderId || null;
-  const canResolve = useFolderWriteAccess(targetFolderId);
+  const canManage = useFolderWriteAccess(targetFolderId);
+  const canResolve = useFolderResolveAccess(targetFolderId);
   const canDeleteEntry = useFolderOwnerAccess(targetFolderId);
 
   const entries = useMemo(() => entriesQuery.data?.entries ?? [], [entriesQuery.data?.entries]);
@@ -150,7 +152,7 @@ export const FormInboxPage: React.FC = () => {
         backHref={backHref}
         formId={resolvedFormId}
         form={form}
-        canManage={canResolve}
+        canManage={canManage}
         canDelete={canDeleteEntry}
         reportHref={reportHref}
         exportingFormat={exportingFormat}

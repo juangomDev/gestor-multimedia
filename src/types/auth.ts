@@ -34,7 +34,7 @@ export interface UserSession {
 }
 
 /**
- * Credenciales requeridas para iniciar sesión (`POST /api/v1/auth/login`).
+ * Credenciales requeridas para iniciar sesión (`POST /auth/login`).
  */
 export interface LoginCredentials {
   username: string;
@@ -42,7 +42,7 @@ export interface LoginCredentials {
 }
 
 /**
- * Datos de entrada para registrar un nuevo usuario (`POST /api/v1/users`).
+ * Datos de entrada para registrar un nuevo usuario (`POST /users`).
  */
 export interface CreateUserInput {
   username: string;
@@ -51,7 +51,7 @@ export interface CreateUserInput {
 }
 
 /**
- * Payload para cambio de contraseña propia (`PATCH /api/v1/auth/password`).
+ * Payload para cambio de contraseña propia (`PATCH /auth/password`).
  */
 export interface ChangePasswordInput {
   currentPassword: string;
@@ -66,7 +66,7 @@ export interface ChangePasswordResponse {
 }
 
 /**
- * Respuesta del servidor tras cerrar sesión (`POST /api/v1/auth/logout`).
+ * Respuesta del servidor tras cerrar sesión (`POST /auth/logout`).
  */
 export interface LogoutResponse {
   message: string;

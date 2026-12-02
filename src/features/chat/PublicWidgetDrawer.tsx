@@ -34,7 +34,7 @@ export interface PublicWidgetDrawerProps {
 
 /**
  * Cajón accesible (`@radix-ui/react-dialog`) con probador en vivo contra el endpoint público
- * `POST /api/v1/public/chat/ask` (mostrando insignia `usedAi`, citas y gráficos) y generador
+ * `POST /public/chat/ask` (mostrando insignia `usedAi`, citas y gráficos) y generador
  * de snippets **HTML** / **React** listos para incrustar en sitios externos.
  */
 export const PublicWidgetDrawer: React.FC<PublicWidgetDrawerProps> = ({
@@ -117,7 +117,7 @@ export const PublicWidgetDrawer: React.FC<PublicWidgetDrawerProps> = ({
                 Widget Público de Chat Web
               </RadixDialog.Title>
               <RadixDialog.Description className={styles.description}>
-                Prueba respuestas sin sesión contra <code>POST /api/v1/public/chat/ask</code> y
+                Prueba respuestas sin sesión contra <code>POST /public/chat/ask</code> y
                 copia el código para tu sitio web.
               </RadixDialog.Description>
             </div>

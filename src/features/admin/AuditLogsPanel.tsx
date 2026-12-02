@@ -30,7 +30,7 @@ export interface AuditLogsPanelProps {
 }
 
 /**
- * Historial cronológico inmutable de auditoría (`GET /api/v1/audit-logs`) con filtros server-side
+ * Historial cronológico inmutable de auditoría (`GET /audit-logs`) con filtros server-side
  * por búsqueda libre, acción, recurso y rango de fechas, exportación CSV/XLSX (`/export`),
  * paginación server-side e inspección modal de metadatos JSON.
  */
@@ -133,7 +133,7 @@ export const AuditLogsPanel: React.FC<AuditLogsPanelProps> = ({
         <EmptyState
           icon={<ScrollText size={22} />}
           title="No se pudo cargar el registro de auditoría"
-          description="Verifica tu sesión y permisos para consultar /api/v1/audit-logs."
+          description="Verifica tu sesión y permisos para consultar /audit-logs."
         />
       ) : logs.length === 0 ? (
         <EmptyState

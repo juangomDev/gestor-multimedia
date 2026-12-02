@@ -21,7 +21,7 @@ import styles from './DataChatPage.module.css';
 /**
  * Vista de Consulta Inteligente / Data Chat RAG (`/chat`), cargada con `React.lazy`.
  * Permite acotar consultas por espacio, carpeta o recurso, usar chips de sugerencias RBAC
- * (`GET /api/v1/chat/suggestions`), visualizar trazabilidad `usedAi`, citas clicables
+ * (`GET /chat/suggestions`), visualizar trazabilidad `usedAi`, citas clicables
  * por página, gráficos de barras (`chartData`) y abrir el cajón de **Widget Público**.
  */
 export const DataChatPage: React.FC = () => {

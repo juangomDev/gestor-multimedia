@@ -21,7 +21,7 @@ export interface DeleteUserDialogProps {
 
 /**
  * Modal de confirmación para eliminar una cuenta y sus activos en cascada
- * (`DELETE /api/v1/users/:id`).
+ * (`DELETE /users/:id`).
  */
 export const DeleteUserDialog: React.FC<DeleteUserDialogProps> = ({
   targetUser,

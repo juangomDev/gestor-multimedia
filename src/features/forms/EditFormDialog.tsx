@@ -22,7 +22,7 @@ export interface EditFormDialogProps {
   form: FormDefinition;
   /**
    * Si es `true` (p. ej. al abrir desde el listado del Explorador), hidrata el detalle completo
-   * vía `GET /api/v1/forms/:id` para leer `allowedResolutionStates`, `autoResolveWithAi` y webhook.
+   * vía `GET /forms/:id` para leer `allowedResolutionStates`, `autoResolveWithAi` y webhook.
    */
   hydrateDetail?: boolean;
   /** Callback opcional invocado con la definición actualizada tras guardar. */
@@ -31,7 +31,7 @@ export interface EditFormDialogProps {
 
 /**
  * Diálogo editorial para actualizar la configuración mutable de un formulario dinámico
- * (`PATCH /api/v1/forms/:id`): título, estados de dictamen permitidos, bandera de resolución
+ * (`PATCH /forms/:id`): título, estados de dictamen permitidos, bandera de resolución
  * asistida por IA (`autoResolveWithAi`) y webhook externo (`externalTargetUrl`).
  */
 export const EditFormDialog: React.FC<EditFormDialogProps> = ({

@@ -64,7 +64,7 @@ function renderInboxPage(readOnly = false) {
   );
 }
 
-describe('Gestión de Formularios — PATCH /api/v1/forms/:id y DELETE /api/v1/forms/:id (Ola 2)', () => {
+describe('Gestión de Formularios — PATCH /forms/:id y DELETE /forms/:id (Ola 2)', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     storageService.setApiBaseUrl('http://localhost:3000');
@@ -188,7 +188,7 @@ describe('Gestión de Formularios — PATCH /api/v1/forms/:id y DELETE /api/v1/f
     expect(screen.queryByTestId('form-delete-btn')).not.toBeInTheDocument();
   });
 
-  it('hidrata el detalle completo vía GET /api/v1/forms/:id cuando EditFormDialog se abre desde el Explorador', async () => {
+  it('hidrata el detalle completo vía GET /forms/:id cuando EditFormDialog se abre desde el Explorador', async () => {
     setupUser('ADMIN');
     const summaryFromExplorer: FormDefinition = {
       id: 'form-1',

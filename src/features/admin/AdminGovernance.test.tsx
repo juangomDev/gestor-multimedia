@@ -116,7 +116,7 @@ describe('Admin Governance — Exportación Auditoría, Edición API Keys y Cuot
     expect(screen.getByTestId('audit-search-input')).toHaveValue('');
   });
 
-  it('/admin/api-keys pausa/reactiva en línea y edita nombre, descripción y rateLimit con PATCH /api/v1/api-keys/:id', async () => {
+  it('/admin/api-keys pausa/reactiva en línea y edita nombre, descripción y rateLimit con PATCH /api-keys/:id', async () => {
     const keyFixture = {
       id: 'key-1',
       name: 'Pipeline BI',

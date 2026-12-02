@@ -21,8 +21,8 @@ import styles from './AdminShared.module.css';
 import controls from './AdminControls.module.css';
 
 /**
- * Panel exclusivo `ADMIN` de emisión, configuración (`PATCH /api/v1/api-keys/:id`),
- * pausa/reactivación instantánea y revocación de claves API M2M (`/api/v1/api-keys`).
+ * Panel exclusivo `ADMIN` de emisión, configuración (`PATCH /api-keys/:id`),
+ * pausa/reactivación instantánea y revocación de claves API M2M (`/api-keys`).
  */
 export const ApiKeysPanel: React.FC = () => {
   const { showToast } = useToast();
@@ -128,7 +128,7 @@ export const ApiKeysPanel: React.FC = () => {
         <EmptyState
           icon={<KeyRound size={22} />}
           title="No se pudieron cargar las API Keys"
-          description="Verifica los permisos de administrador contra /api/v1/api-keys."
+          description="Verifica los permisos de administrador contra /api-keys."
         />
       ) : keys.length === 0 ? (
         <EmptyState

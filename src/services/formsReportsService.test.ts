@@ -43,7 +43,7 @@ describe('formsReportsService', () => {
     const res = await formsReportsService.getOverview({ periodType: 'year', period: '2026' });
 
     expect(getSpy).toHaveBeenCalledWith(
-      '/api/v1/forms/reports/overview?periodType=year&period=2026',
+      '/forms/reports/overview?periodType=year&period=2026',
       { timeoutMs: 30_000 }
     );
     expect(res.totals.received).toBe(120);
@@ -59,7 +59,7 @@ describe('formsReportsService', () => {
     });
 
     expect(getSpy).toHaveBeenCalledWith(
-      '/api/v1/forms/mi%20form/report?periodType=month&period=2026-11',
+      '/forms/mi%20form/report?periodType=month&period=2026-11',
       { timeoutMs: 30_000 }
     );
     expect(res.schemaVersion).toBe(1);
@@ -70,6 +70,6 @@ describe('formsReportsService', () => {
 
     await formsReportsService.getOverview();
 
-    expect(getSpy).toHaveBeenCalledWith('/api/v1/forms/reports/overview', { timeoutMs: 30_000 });
+    expect(getSpy).toHaveBeenCalledWith('/forms/reports/overview', { timeoutMs: 30_000 });
   });
 });

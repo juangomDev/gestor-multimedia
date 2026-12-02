@@ -21,7 +21,7 @@ describe('notificationsService (Módulo 24 — Bandeja In-App, SSE y Suscripcion
     vi.clearAllMocks();
   });
 
-  it('debe listar notificaciones paginadas con filtro unreadOnly (GET /api/v1/notifications)', async () => {
+  it('debe listar notificaciones paginadas con filtro unreadOnly (GET /notifications)', async () => {
     vi.mocked(apiClient.get).mockResolvedValueOnce({
       data: [
         {
@@ -45,7 +45,7 @@ describe('notificationsService (Módulo 24 — Bandeja In-App, SSE y Suscripcion
     });
 
     expect(apiClient.get).toHaveBeenCalledWith(
-      '/api/v1/notifications?page=1&limit=15&unreadOnly=true'
+      '/notifications?page=1&limit=15&unreadOnly=true'
     );
     expect(result.data).toHaveLength(1);
     expect(result.data[0].type).toBe('FORM_ENTRY_NEW');
@@ -73,17 +73,17 @@ describe('notificationsService (Módulo 24 — Bandeja In-App, SSE y Suscripcion
     expect(result.data[0].resourceId).toBe('form-55');
   });
 
-  it('debe consultar el contador de no leídas (GET /api/v1/notifications/unread-count)', async () => {
+  it('debe consultar el contador de no leídas (GET /notifications/unread-count)', async () => {
     vi.mocked(apiClient.get).mockResolvedValueOnce({
       data: { unreadCount: 7 },
     });
 
     const count = await notificationsService.fetchUnreadCount();
-    expect(apiClient.get).toHaveBeenCalledWith('/api/v1/notifications/unread-count');
+    expect(apiClient.get).toHaveBeenCalledWith('/notifications/unread-count');
     expect(count).toBe(7);
   });
 
-  it('debe marcar una notificación individual como leída (PATCH /api/v1/notifications/:id/read)', async () => {
+  it('debe marcar una notificación individual como leída (PATCH /notifications/:id/read)', async () => {
     vi.mocked(apiClient.patch).mockResolvedValueOnce({
       data: {
         id: 'notif-1',
@@ -97,36 +97,36 @@ describe('notificationsService (Módulo 24 — Bandeja In-App, SSE y Suscripcion
     });
 
     const updated = await notificationsService.markNotificationAsRead('notif-1');
-    expect(apiClient.patch).toHaveBeenCalledWith('/api/v1/notifications/notif-1/read', {});
+    expect(apiClient.patch).toHaveBeenCalledWith('/notifications/notif-1/read', {});
     expect(updated.read).toBe(true);
   });
 
-  it('debe marcar todas las notificaciones como leídas (PATCH /api/v1/notifications/read-all)', async () => {
+  it('debe marcar todas las notificaciones como leídas (PATCH /notifications/read-all)', async () => {
     vi.mocked(apiClient.patch).mockResolvedValueOnce({
       data: { updatedCount: 4 },
     });
 
     const res = await notificationsService.markAllNotificationsAsRead();
-    expect(apiClient.patch).toHaveBeenCalledWith('/api/v1/notifications/read-all', {});
+    expect(apiClient.patch).toHaveBeenCalledWith('/notifications/read-all', {});
     expect(res.updatedCount).toBe(4);
   });
 
-  it('debe eliminar una notificación (DELETE /api/v1/notifications/:id)', async () => {
+  it('debe eliminar una notificación (DELETE /notifications/:id)', async () => {
     vi.mocked(apiClient.delete).mockResolvedValueOnce(undefined);
 
     await notificationsService.deleteNotification('notif-99');
-    expect(apiClient.delete).toHaveBeenCalledWith('/api/v1/notifications/notif-99');
+    expect(apiClient.delete).toHaveBeenCalledWith('/notifications/notif-99');
   });
 
-  it('debe limpiar notificaciones leídas en lote (DELETE /api/v1/notifications/read)', async () => {
+  it('debe limpiar notificaciones leídas en lote (DELETE /notifications/read)', async () => {
     vi.mocked(apiClient.delete).mockResolvedValueOnce({ deletedCount: 5 });
 
     const res = await notificationsService.deleteReadNotifications();
-    expect(apiClient.delete).toHaveBeenCalledWith('/api/v1/notifications/read');
+    expect(apiClient.delete).toHaveBeenCalledWith('/notifications/read');
     expect(res.deletedCount).toBe(5);
   });
 
-  it('debe suscribirse y actualizar preferencias de un formulario (POST /api/v1/forms/:id/subscribe)', async () => {
+  it('debe suscribirse y actualizar preferencias de un formulario (POST /forms/:id/subscribe)', async () => {
     vi.mocked(apiClient.post).mockResolvedValueOnce({
       data: {
         id: 'sub-1',
@@ -142,7 +142,7 @@ describe('notificationsService (Módulo 24 — Bandeja In-App, SSE y Suscripcion
       notifyOnResolution: false,
     });
 
-    expect(apiClient.post).toHaveBeenCalledWith('/api/v1/forms/form-10/subscribe', {
+    expect(apiClient.post).toHaveBeenCalledWith('/forms/form-10/subscribe', {
       notifyOnNewEntry: true,
       notifyOnResolution: false,
     });
@@ -151,14 +151,14 @@ describe('notificationsService (Módulo 24 — Bandeja In-App, SSE y Suscripcion
     expect(sub.notifyOnResolution).toBe(false);
   });
 
-  it('debe cancelar la suscripción a un formulario (DELETE /api/v1/forms/:id/subscribe)', async () => {
+  it('debe cancelar la suscripción a un formulario (DELETE /forms/:id/subscribe)', async () => {
     vi.mocked(apiClient.delete).mockResolvedValueOnce(undefined);
 
     await notificationsService.unsubscribeFromForm('form-10');
-    expect(apiClient.delete).toHaveBeenCalledWith('/api/v1/forms/form-10/subscribe');
+    expect(apiClient.delete).toHaveBeenCalledWith('/forms/form-10/subscribe');
   });
 
-  it('debe consultar el estado de suscripción actual a un formulario (GET /api/v1/forms/:id/subscription)', async () => {
+  it('debe consultar el estado de suscripción actual a un formulario (GET /forms/:id/subscription)', async () => {
     vi.mocked(apiClient.get).mockResolvedValueOnce({
       data: {
         subscribed: true,
@@ -173,7 +173,7 @@ describe('notificationsService (Módulo 24 — Bandeja In-App, SSE y Suscripcion
     });
 
     const status = await notificationsService.getFormSubscription('form-10');
-    expect(apiClient.get).toHaveBeenCalledWith('/api/v1/forms/form-10/subscription');
+    expect(apiClient.get).toHaveBeenCalledWith('/forms/form-10/subscription');
     expect(status.subscribed).toBe(true);
     expect(status.subscription?.id).toBe('sub-1');
   });

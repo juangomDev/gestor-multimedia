@@ -22,7 +22,7 @@ export interface NotificationItem {
 }
 
 /**
- * Metadatos de paginación del listado de notificaciones (`GET /api/v1/notifications`).
+ * Metadatos de paginación del listado de notificaciones (`GET /notifications`).
  */
 export interface NotificationsPaginationMeta {
   page: number;
@@ -32,7 +32,7 @@ export interface NotificationsPaginationMeta {
 }
 
 /**
- * Respuesta paginada de `GET /api/v1/notifications`.
+ * Respuesta paginada de `GET /notifications`.
  */
 export interface NotificationsPaginatedResponse {
   data: NotificationItem[];
@@ -40,7 +40,7 @@ export interface NotificationsPaginatedResponse {
 }
 
 /**
- * Respuesta rápida de conteo de notificaciones no leídas (`GET /api/v1/notifications/unread-count`).
+ * Respuesta rápida de conteo de notificaciones no leídas (`GET /notifications/unread-count`).
  */
 export interface UnreadCountResponse {
   unreadCount: number;
@@ -67,7 +67,7 @@ export interface FormSubscription {
 }
 
 /**
- * Respuesta de consulta del estado de suscripción (`GET /api/v1/forms/:id/subscription`).
+ * Respuesta de consulta del estado de suscripción (`GET /forms/:id/subscription`).
  */
 export interface FormSubscriptionStatusResponse {
   subscribed: boolean;

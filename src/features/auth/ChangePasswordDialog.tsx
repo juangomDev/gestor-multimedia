@@ -9,7 +9,7 @@ import { useToast } from '../../context/useToast';
 import styles from './ChangePasswordDialog.module.css';
 
 /**
- * Propiedades del diálogo editorial de cambio de contraseña propia (`PATCH /api/v1/auth/password`).
+ * Propiedades del diálogo editorial de cambio de contraseña propia (`PATCH /auth/password`).
  */
 export interface ChangePasswordDialogProps {
   /** Controla la apertura del diálogo. */

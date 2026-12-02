@@ -11,7 +11,7 @@ export interface FetchImagesOptions {
   search?: string;
 }
 
-/** Metadatos de paginación devueltos por `GET /api/v1/images`. */
+/** Metadatos de paginación devueltos por `GET /images`. */
 export interface ImagesPaginationMeta {
   total: number;
   page: number;
@@ -92,7 +92,7 @@ function normalizeImage(
  */
 export class ImagesService {
   /**
-   * Sube una nueva imagen al servidor (`POST /api/v1/images`).
+   * Sube una nueva imagen al servidor (`POST /images`).
    *
    * @param file Archivo binario de imagen.
    * @param folderId UUID de carpeta destino de tipo `IMAGE`.
@@ -108,7 +108,7 @@ export class ImagesService {
     formData.append('file', file);
 
     const rawRes = await apiClient.post<RawApiImage & { image?: RawApiImage }>(
-      '/api/v1/images',
+      '/images',
       formData
     );
     const res = rawRes.image || rawRes;
@@ -121,7 +121,7 @@ export class ImagesService {
   }
 
   /**
-   * Renombra en caliente una imagen existente en el servidor (`PATCH /api/v1/images/:id`).
+   * Renombra en caliente una imagen existente en el servidor (`PATCH /images/:id`).
    *
    * @param id UUID de la imagen.
    * @param originalName Nuevo nombre de archivo.
@@ -134,7 +134,7 @@ export class ImagesService {
     }
 
     const rawRes = await apiClient.patch<Partial<RawApiImage> & { image?: Partial<RawApiImage> }>(
-      `/api/v1/images/${id}`,
+      `/images/${id}`,
       { originalName: trimmed }
     );
     const res = rawRes?.image || rawRes || {};
@@ -145,7 +145,7 @@ export class ImagesService {
   }
 
   /**
-   * Reemplaza en caliente el binario de una imagen (`PUT /api/v1/images/:id`) conservando su `shortCode`
+   * Reemplaza en caliente el binario de una imagen (`PUT /images/:id`) conservando su `shortCode`
    * y URL pública compartida, e invalidando caché con `urlWithVersion`.
    *
    * @param id UUID de la imagen a sustituir.
@@ -161,7 +161,7 @@ export class ImagesService {
     formData.append('file', file);
 
     const rawRes = await apiClient.put<Partial<RawApiImage> & { image?: Partial<RawApiImage> }>(
-      `/api/v1/images/${id}`,
+      `/images/${id}`,
       formData
     );
     const res = rawRes?.image || rawRes || {};
@@ -182,7 +182,7 @@ export class ImagesService {
   }
 
   /**
-   * Actualiza la ficha técnica semántica de una imagen (`PATCH /api/v1/images/:id/metadata`).
+   * Actualiza la ficha técnica semántica de una imagen (`PATCH /images/:id/metadata`).
    *
    * @param id UUID de la imagen.
    * @param metadata Campos de ficha técnica (`title`, `alt`, `description`, `tags`, `custom`).
@@ -190,7 +190,7 @@ export class ImagesService {
    */
   async updateImageMetadata(id: string, metadata: ImageMetadataCard): Promise<ImageItem> {
     const rawRes = await apiClient.patch<Partial<RawApiImage> & { image?: Partial<RawApiImage> }>(
-      `/api/v1/images/${id}/metadata`,
+      `/images/${id}/metadata`,
       metadata
     );
     const res = rawRes?.image || rawRes || {};
@@ -202,16 +202,16 @@ export class ImagesService {
   }
 
   /**
-   * Elimina una imagen del servidor (`DELETE /api/v1/images/:id`).
+   * Elimina una imagen del servidor (`DELETE /images/:id`).
    *
    * @param id UUID de la imagen a eliminar.
    */
   async deleteImage(id: string): Promise<void> {
-    await apiClient.delete(`/api/v1/images/${id}`);
+    await apiClient.delete(`/images/${id}`);
   }
 
   /**
-   * Lista imágenes paginadas y filtradas desde `GET /api/v1/images` devolviendo items y metadatos.
+   * Lista imágenes paginadas y filtradas desde `GET /images` devolviendo items y metadatos.
    *
    * @param options Parámetros de paginación, carpeta y búsqueda.
    * @returns Objetos `items` y `meta` de paginación server-side.
@@ -231,7 +231,7 @@ export class ImagesService {
       page?: number;
       limit?: number;
       totalPages?: number;
-    }>(qs ? `/api/v1/images?${qs}` : '/api/v1/images');
+    }>(qs ? `/images?${qs}` : '/images');
 
     const baseUrl = storageService.getApiBaseUrl();
     const items = (res.images || []).map((img) => normalizeImage(img, baseUrl));

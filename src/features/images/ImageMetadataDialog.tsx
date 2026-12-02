@@ -16,7 +16,7 @@ export interface ImageMetadataDialogProps {
   open: boolean;
   /** Callback de cierre. */
   onOpenChange: (open: boolean) => void;
-  /** UUID de la imagen (`PATCH /api/v1/images/:id/metadata`). */
+  /** UUID de la imagen (`PATCH /images/:id/metadata`). */
   imageId: string;
   /** Nombre visible de la imagen. */
   imageName: string;
@@ -38,7 +38,7 @@ function toCustomPairs(custom?: Record<string, string>): CustomPair[] {
 
 /**
  * Editor de ficha técnica para imágenes (`title`, `alt`, `description`, `tags` y `custom`)
- * alineado con `PATCH /api/v1/images/:id/metadata`.
+ * alineado con `PATCH /images/:id/metadata`.
  */
 export const ImageMetadataDialog: React.FC<ImageMetadataDialogProps> = ({
   open,

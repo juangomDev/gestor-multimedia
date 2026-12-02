@@ -8,7 +8,11 @@ import {
   getValidMoveFolderParents,
   isInSystemVaultTree,
 } from './folderAccessPolicy';
-import { canDeleteFormOrEntry, canDispatchFormWebhook } from './formAccessPolicy';
+import {
+  canDeleteFormOrEntry,
+  canDispatchFormWebhook,
+  canResolveFormEntries,
+} from './formAccessPolicy';
 import type { FolderItem as Folder } from '../../types/media';
 
 const makeFolder = (overrides: Partial<Folder>): Folder => ({
@@ -117,5 +121,16 @@ describe('core/policies (Espejo 1:1 de FolderAccessPolicy del backend v2)', () =
     expect(canDispatchFormWebhook(folderEditCollab, 'COLLABORATOR')).toBe(true);
     expect(canDispatchFormWebhook(folderRead, 'COLLABORATOR')).toBe(false);
     expect(canDispatchFormWebhook(folderRead, 'ADMIN')).toBe(true);
+  });
+
+  it('permiso RESOLVE permite dictaminar formularios sin habilitar escritura de archivos ni webhooks', () => {
+    const folderResolve = makeFolder({ id: 'f-res', type: 'table', userId: 'mgr-1', myPermission: 'RESOLVE' });
+    const folderRead = makeFolder({ id: 'f-read', type: 'table', userId: 'mgr-1', myPermission: 'READ' });
+
+    expect(canResolveFormEntries(folderResolve, 'COLLABORATOR')).toBe(true);
+    expect(canWriteFolder(folderResolve, 'COLLABORATOR')).toBe(false);
+    expect(canDispatchFormWebhook(folderResolve, 'COLLABORATOR')).toBe(false);
+    expect(canDeleteFormOrEntry(folderResolve, 'COLLABORATOR', 'col-1')).toBe(false);
+    expect(canResolveFormEntries(folderRead, 'COLLABORATOR')).toBe(false);
   });
 });

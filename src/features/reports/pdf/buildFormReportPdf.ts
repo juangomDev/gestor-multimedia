@@ -169,7 +169,7 @@ function drawNarrativeSection(cursor: PdfFlowCursor, report: FormAnalyticalRepor
 
 /**
  * Construye el documento `jsPDF` analítico multipágina completo (Solo Analítico)
- * a partir del JSON devuelto por `GET /api/v1/forms/:id/report`.
+ * a partir del JSON devuelto por `GET /forms/:id/report`.
  */
 export function buildFormReportPdfDocument(
   report: FormAnalyticalReport,

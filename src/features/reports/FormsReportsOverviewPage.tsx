@@ -86,7 +86,7 @@ export const FormsReportsOverviewPage: React.FC = () => {
         <EmptyState
           icon={<BarChart3 size={22} />}
           title="No se pudo cargar el consolidado de reportes"
-          description="Verifica la conectividad con /api/v1/forms/reports/overview y tus permisos de gestión."
+          description="Verifica la conectividad con /forms/reports/overview y tus permisos de gestión."
           action={
             <Button
               variant="secondary"

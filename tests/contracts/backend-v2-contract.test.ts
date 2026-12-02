@@ -69,7 +69,7 @@ describe('Live 1:1 Contract Tests vs monolith-backend v2 (in-memory)', () => {
 
     const loginRes = await app.inject({
       method: 'POST',
-      url: '/api/v1/auth/login',
+      url: '/auth/login',
       payload: { username: 'admin', password: 'AdminPassword123!' },
     });
     expect(loginRes.statusCode).toBe(200);
@@ -98,10 +98,10 @@ describe('Live 1:1 Contract Tests vs monolith-backend v2 (in-memory)', () => {
     expect(Object.keys(spec.paths).length).toBeGreaterThan(40);
   });
 
-  it('GET /api/v1/folders/:id/shares expone shares y aiManagerTarget (1:1 con ShareFolderDialog)', async () => {
+  it('GET /folders/:id/shares expone shares y aiManagerTarget (1:1 con ShareFolderDialog)', async () => {
     const createRes = await app.inject({
       method: 'POST',
-      url: '/api/v1/folders',
+      url: '/folders',
       headers: { authorization: `Bearer ${adminToken}` },
       payload: { name: 'Contrato Compartido', type: 'TABLE' },
     });
@@ -110,7 +110,7 @@ describe('Live 1:1 Contract Tests vs monolith-backend v2 (in-memory)', () => {
 
     const sharesRes = await app.inject({
       method: 'GET',
-      url: `/api/v1/folders/${folderId}/shares`,
+      url: `/folders/${folderId}/shares`,
       headers: { authorization: `Bearer ${adminToken}` },
     });
     expect(sharesRes.statusCode).toBe(200);
@@ -119,10 +119,10 @@ describe('Live 1:1 Contract Tests vs monolith-backend v2 (in-memory)', () => {
     expect(parsed.aiManagerTarget?.username).toBe('ai_manager');
   });
 
-  it('POST /api/v1/images/bulk-delete cumple 1:1 con parseBulkResponse', async () => {
+  it('POST /images/bulk-delete cumple 1:1 con parseBulkResponse', async () => {
     const res = await app.inject({
       method: 'POST',
-      url: '/api/v1/images/bulk-delete',
+      url: '/images/bulk-delete',
       headers: { authorization: `Bearer ${adminToken}` },
       payload: { ids: ['00000000-0000-4000-8000-000000000001'] },
     });
@@ -135,7 +135,7 @@ describe('Live 1:1 Contract Tests vs monolith-backend v2 (in-memory)', () => {
   it('Formularios + Notificaciones emiten FORM_ENTRY_NEW con formId/folderId y dispatch v2', async () => {
     const folderRes = await app.inject({
       method: 'POST',
-      url: '/api/v1/folders',
+      url: '/folders',
       headers: { authorization: `Bearer ${adminToken}` },
       payload: { name: 'Contrato Formularios', type: 'TABLE' },
     });
@@ -144,7 +144,7 @@ describe('Live 1:1 Contract Tests vs monolith-backend v2 (in-memory)', () => {
 
     const formRes = await app.inject({
       method: 'POST',
-      url: '/api/v1/forms',
+      url: '/forms',
       headers: { authorization: `Bearer ${adminToken}` },
       payload: {
         title: 'Encuesta Contrato',
@@ -159,14 +159,14 @@ describe('Live 1:1 Contract Tests vs monolith-backend v2 (in-memory)', () => {
 
     await app.inject({
       method: 'POST',
-      url: `/api/v1/forms/${formId}/subscribe`,
+      url: `/forms/${formId}/subscribe`,
       headers: { authorization: `Bearer ${adminToken}` },
       payload: { notifyOnNewEntry: true, notifyOnResolution: true },
     });
 
     const submitRes = await app.inject({
       method: 'POST',
-      url: '/api/v1/public/forms/encuesta-contrato-v3/entries',
+      url: '/public/forms/encuesta-contrato-v3/entries',
       payload: { municipio: 'Chacao' },
     });
     expect(submitRes.statusCode).toBe(201);
@@ -177,7 +177,7 @@ describe('Live 1:1 Contract Tests vs monolith-backend v2 (in-memory)', () => {
 
     const notifRes = await app.inject({
       method: 'GET',
-      url: '/api/v1/notifications?page=1&limit=10',
+      url: '/notifications?page=1&limit=10',
       headers: { authorization: `Bearer ${adminToken}` },
     });
     expect(notifRes.statusCode).toBe(200);
@@ -192,7 +192,7 @@ describe('Live 1:1 Contract Tests vs monolith-backend v2 (in-memory)', () => {
 
     const resolveRes = await app.inject({
       method: 'PATCH',
-      url: `/api/v1/forms/entries/${entryId}/resolve`,
+      url: `/forms/entries/${entryId}/resolve`,
       headers: { authorization: `Bearer ${adminToken}` },
       payload: { status: 'VALID', resolutionPayload: { observacion: 'OK' } },
     });
@@ -200,7 +200,7 @@ describe('Live 1:1 Contract Tests vs monolith-backend v2 (in-memory)', () => {
 
     const dispatchRes = await app.inject({
       method: 'POST',
-      url: `/api/v1/forms/entries/${entryId}/dispatch`,
+      url: `/forms/entries/${entryId}/dispatch`,
       headers: { authorization: `Bearer ${adminToken}` },
     });
     // Sin webhookUrl configurado el backend responde 400 RFC 7807; si responde 200 cumple parseDispatchResponse.
@@ -215,10 +215,10 @@ describe('Live 1:1 Contract Tests vs monolith-backend v2 (in-memory)', () => {
     }
   });
 
-  it('POST /api/v1/chat/ask devuelve usedAi y acepta shortCode (1:1 con parseChatAnswer)', async () => {
+  it('POST /chat/ask devuelve usedAi y acepta shortCode (1:1 con parseChatAnswer)', async () => {
     const res = await app.inject({
       method: 'POST',
-      url: '/api/v1/chat/ask',
+      url: '/chat/ask',
       headers: { authorization: `Bearer ${adminToken}` },
       payload: { question: '¿Cuántos registros hay?', shortCode: 'inexistente' },
     });

@@ -178,7 +178,7 @@ export function collectSubtreeIds(folderId: string, allFolders: Folder[]): Set<s
 }
 
 /**
- * Devuelve carpetas destino válidas para reubicar `folder` (`PATCH /api/v1/folders/:id`):
+ * Devuelve carpetas destino válidas para reubicar `folder` (`PATCH /folders/:id`):
  * - Destino debe ser `container` y no pertenecer al subárbol de `folder`.
  * - No puede exceder `MAX_FOLDER_DEPTH` ni dejar un `container` en Nivel 3.
  * - El usuario debe ser dueño del árbol destino o `ADMIN` (`folder-access.policy.ts:150`).

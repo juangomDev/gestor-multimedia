@@ -80,7 +80,7 @@ export function parseSseBlock(rawBlock: string): ParsedSseEvent | null {
 }
 
 /**
- * Abre un flujo Server-Sent Events (SSE) hacia `GET /api/v1/notifications/stream` usando
+ * Abre un flujo Server-Sent Events (SSE) hacia `GET /notifications/stream` usando
  * `fetch` + `ReadableStream` con cabecera estricta `Authorization: Bearer <token>`.
  * Incluye soporte de heartbeats, renovación automática de JWT ante `401` vía la cola única
  * de `apiClient`, `AbortController` y reconexión con backoff exponencial.
@@ -183,7 +183,7 @@ export function connectNotificationsStream(
 
     const controller = new AbortController();
     activeController = controller;
-    const url = apiClient.resolveUrl('/api/v1/notifications/stream');
+    const url = apiClient.resolveUrl('/notifications/stream');
     let connectTimedOut = false;
     const connectTimer = setTimeout(() => {
       connectTimedOut = true;

@@ -19,26 +19,26 @@ describe('pdfsService (v2 Stateless)', () => {
     updatedAt: '2026-11-08T01:00:00Z',
   };
 
-  it('listPdfs consulta /api/v1/pdfs con filtros y normaliza items y meta', async () => {
+  it('listPdfs consulta /pdfs con filtros y normaliza items y meta', async () => {
     const getSpy = vi.spyOn(apiClient, 'get').mockResolvedValueOnce({
       data: [mockPdf],
       meta: { total: 1, page: 1, limit: 10, totalPages: 1 },
     } as never);
 
     const { items, meta } = await pdfsService.listPdfs({ page: 1, limit: 10, search: 'contrato' });
-    expect(getSpy).toHaveBeenCalledWith('/api/v1/pdfs?page=1&limit=10&search=contrato');
+    expect(getSpy).toHaveBeenCalledWith('/pdfs?page=1&limit=10&search=contrato');
     expect(items).toHaveLength(1);
     expect(items[0].shortCode).toBe('doc999');
     expect(items[0].url).toContain('/p/doc999');
     expect(meta).toEqual({ total: 1, page: 1, limit: 10, totalPages: 1 });
   });
 
-  it('uploadPdf envía folderId antes que file en multipart hacia POST /api/v1/pdfs', async () => {
+  it('uploadPdf envía folderId antes que file en multipart hacia POST /pdfs', async () => {
     const postSpy = vi.spyOn(apiClient, 'post').mockResolvedValueOnce(mockPdf as never);
     const file = new File(['%PDF-fake'], 'test.pdf', { type: 'application/pdf' });
 
     const res = await pdfsService.uploadPdf(file, 'fld-1');
-    expect(postSpy).toHaveBeenCalledWith('/api/v1/pdfs', expect.any(FormData));
+    expect(postSpy).toHaveBeenCalledWith('/pdfs', expect.any(FormData));
     const sentForm = postSpy.mock.calls[0][1] as FormData;
     expect(Array.from(sentForm.keys())).toEqual(['folderId', 'file']);
     expect(res.id).toBe('pdf-123');
@@ -65,7 +65,7 @@ describe('pdfsService (v2 Stateless)', () => {
     } as never);
 
     const res = await pdfsService.renamePdf('pdf-123', 'nuevo');
-    expect(patchSpy).toHaveBeenCalledWith('/api/v1/pdfs/pdf-123', { originalName: 'nuevo.pdf' });
+    expect(patchSpy).toHaveBeenCalledWith('/pdfs/pdf-123', { originalName: 'nuevo.pdf' });
     expect(res.originalName).toBe('nuevo.pdf');
   });
 
@@ -74,7 +74,7 @@ describe('pdfsService (v2 Stateless)', () => {
     const file = new File(['%PDF-new'], 'updated.pdf', { type: 'application/pdf' });
 
     const res = await pdfsService.hotSwapPdf('pdf-123', file);
-    expect(putSpy).toHaveBeenCalledWith('/api/v1/pdfs/pdf-123', expect.any(FormData));
+    expect(putSpy).toHaveBeenCalledWith('/pdfs/pdf-123', expect.any(FormData));
     expect(res.shortCode).toBe('doc999');
   });
 
@@ -97,7 +97,7 @@ describe('pdfsService (v2 Stateless)', () => {
       keywords: ['contrato'],
       summary: 'Resumen',
     });
-    expect(patchSpy).toHaveBeenCalledWith('/api/v1/pdfs/pdf-123/metadata', {
+    expect(patchSpy).toHaveBeenCalledWith('/pdfs/pdf-123/metadata', {
       title: 'Manual Legal',
       description: 'Normas 2026',
       tags: ['Legal'],
@@ -108,14 +108,14 @@ describe('pdfsService (v2 Stateless)', () => {
     expect(res.metadataCard?.tags).toEqual(['Legal']);
   });
 
-  it('deletePdf llama a DELETE /api/v1/pdfs/:id y propaga errores HTTP', async () => {
+  it('deletePdf llama a DELETE /pdfs/:id y propaga errores HTTP', async () => {
     const deleteSpy = vi
       .spyOn(apiClient, 'delete')
       .mockResolvedValueOnce(undefined as never)
       .mockRejectedValueOnce(new ApiError(500, 'SERVER_ERROR', 'Fallo disco'));
 
     await pdfsService.deletePdf('pdf-123');
-    expect(deleteSpy).toHaveBeenCalledWith('/api/v1/pdfs/pdf-123');
+    expect(deleteSpy).toHaveBeenCalledWith('/pdfs/pdf-123');
     await expect(pdfsService.deletePdf('pdf-123')).rejects.toThrow('Fallo disco');
   });
 
@@ -126,7 +126,7 @@ describe('pdfsService (v2 Stateless)', () => {
     } as never);
 
     const res = await pdfsService.movePdfToFolder('pdf-123', 'fld-2');
-    expect(patchSpy).toHaveBeenCalledWith('/api/v1/pdfs/pdf-123/folder', {
+    expect(patchSpy).toHaveBeenCalledWith('/pdfs/pdf-123/folder', {
       folderId: 'fld-2',
     });
     expect(res.folderId).toBe('fld-2');

@@ -86,7 +86,7 @@ describe('Formularios Dinámicos y Resolución Write-Once (Fase 5.4)', () => {
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
   });
 
-  it('crea un formulario dinámico en carpeta TABLE vía CreateFormDialog (POST /api/v1/forms)', async () => {
+  it('crea un formulario dinámico en carpeta TABLE vía CreateFormDialog (POST /forms)', async () => {
     setupAuth();
     const createSpy = vi.spyOn(formsService, 'createForm').mockResolvedValue(FORM_FIXTURE);
     const onCreated = vi.fn();
@@ -183,7 +183,7 @@ describe('Formularios Dinámicos y Resolución Write-Once (Fase 5.4)', () => {
     // Modal Integrar en web (endpoint + snippet fetch)
     fireEvent.click(screen.getByTestId('form-embed-btn'));
     expect(await screen.findByTestId('form-public-endpoint')).toHaveTextContent(
-      'http://localhost:3000/api/v1/public/forms/registro-proveedores/entries'
+      'http://localhost:3000/public/forms/registro-proveedores/entries'
     );
     expect(screen.getByTestId('form-fetch-snippet')).toHaveTextContent("method: 'POST'");
 

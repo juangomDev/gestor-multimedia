@@ -47,9 +47,9 @@ function buildInitialResolutionValues(fields: FormSchemaField[]): Record<string,
 }
 
 /**
- * Diálogo de dictamen inmutable **Write-Once** (`PATCH /api/v1/forms/entries/:id/resolve`)
+ * Diálogo de dictamen inmutable **Write-Once** (`PATCH /forms/entries/:id/resolve`)
  * con renderizado dinámico desde `resolutionFieldsSchema`, manejo explícito de conflicto
- * `409 ENTRY_ALREADY_RESOLVED` y despacho webhook bajo demanda (`POST /api/v1/forms/entries/:id/dispatch`).
+ * `409 ENTRY_ALREADY_RESOLVED` y despacho webhook bajo demanda (`POST /forms/entries/:id/dispatch`).
  */
 export const ResolveEntryDialog: React.FC<ResolveEntryDialogProps> = ({
   open,

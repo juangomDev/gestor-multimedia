@@ -21,7 +21,7 @@ export interface EditApiKeyDialogProps {
 
 /**
  * Diálogo editorial para editar nombre, descripción, cuota `rateLimit` y estado activo/pausado
- * de una API Key sin revocar la llave criptográfica (`PATCH /api/v1/api-keys/:id`).
+ * de una API Key sin revocar la llave criptográfica (`PATCH /api-keys/:id`).
  */
 export const EditApiKeyDialog: React.FC<EditApiKeyDialogProps> = ({
   apiKey,

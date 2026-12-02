@@ -19,7 +19,7 @@ export interface DeleteFolderDialogProps {
 }
 
 /**
- * Diálogo de confirmación para eliminar una carpeta en cascada (`DELETE /api/v1/folders/:id`),
+ * Diálogo de confirmación para eliminar una carpeta en cascada (`DELETE /folders/:id`),
  * bloqueando bóvedas del sistema (`shared`) y la carpeta protegida `General`.
  */
 export const DeleteFolderDialog: React.FC<DeleteFolderDialogProps> = ({

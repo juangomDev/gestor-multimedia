@@ -49,8 +49,8 @@ const KIND_LABELS: Record<MediaCategory, { title: string; field: string; prefix:
 };
 
 /**
- * Diálogo reutilizable para renombrar Imágenes (`PATCH /api/v1/images/:id`),
- * Tablas (`PATCH /api/v1/tables/:id`) o PDFs (`PATCH /api/v1/pdfs/:id`) conservando su `shortCode`.
+ * Diálogo reutilizable para renombrar Imágenes (`PATCH /images/:id`),
+ * Tablas (`PATCH /tables/:id`) o PDFs (`PATCH /pdfs/:id`) conservando su `shortCode`.
  */
 export const RenameAssetDialog: React.FC<RenameAssetDialogProps> = ({
   open,

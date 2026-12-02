@@ -9,7 +9,7 @@ async function invalidateMany(
   await Promise.all(keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
 }
 
-/** Mutación para eliminación en lote de hasta 50 imágenes (`POST /api/v1/images/bulk-delete`). */
+/** Mutación para eliminación en lote de hasta 50 imágenes (`POST /images/bulk-delete`). */
 export function useBulkDeleteImagesMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -19,7 +19,7 @@ export function useBulkDeleteImagesMutation() {
   });
 }
 
-/** Mutación para traslado en lote de hasta 50 imágenes (`POST /api/v1/images/bulk-move`). */
+/** Mutación para traslado en lote de hasta 50 imágenes (`POST /images/bulk-move`). */
 export function useBulkMoveImagesMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -29,7 +29,7 @@ export function useBulkMoveImagesMutation() {
   });
 }
 
-/** Mutación para eliminación en lote de hasta 50 tablas (`POST /api/v1/tables/bulk-delete`). */
+/** Mutación para eliminación en lote de hasta 50 tablas (`POST /tables/bulk-delete`). */
 export function useBulkDeleteTablesMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -39,7 +39,7 @@ export function useBulkDeleteTablesMutation() {
   });
 }
 
-/** Mutación para traslado en lote de hasta 50 tablas (`POST /api/v1/tables/bulk-move`). */
+/** Mutación para traslado en lote de hasta 50 tablas (`POST /tables/bulk-move`). */
 export function useBulkMoveTablesMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -49,7 +49,7 @@ export function useBulkMoveTablesMutation() {
   });
 }
 
-/** Mutación para eliminación en lote de hasta 50 PDFs (`POST /api/v1/pdfs/bulk-delete`). */
+/** Mutación para eliminación en lote de hasta 50 PDFs (`POST /pdfs/bulk-delete`). */
 export function useBulkDeletePdfsMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -59,7 +59,7 @@ export function useBulkDeletePdfsMutation() {
   });
 }
 
-/** Mutación para traslado en lote de hasta 50 PDFs (`POST /api/v1/pdfs/bulk-move`). */
+/** Mutación para traslado en lote de hasta 50 PDFs (`POST /pdfs/bulk-move`). */
 export function useBulkMovePdfsMutation() {
   const qc = useQueryClient();
   return useMutation({

@@ -46,7 +46,7 @@ export function createAssistantChatMessage(
  * (por oposición a un dataset tabular), tolerando respuestas del backend que reutilizan
  * los campos genéricos `tableId`/`tableName` para PDFs.
  *
- * @param source Fuente citada devuelta por `/api/v1/chat/ask`.
+ * @param source Fuente citada devuelta por `/chat/ask`.
  * @param knownPdfShortCodes Conjunto opcional de `shortCode` de PDFs conocidos en caché.
  */
 export function isPdfSource(
@@ -94,10 +94,10 @@ export function normalizeShortCodeInput(raw: string): string {
 }
 
 /**
- * Construye el endpoint público del asistente RAG (`POST /api/v1/public/chat/ask`).
+ * Construye el endpoint público del asistente RAG (`POST /public/chat/ask`).
  */
 export function buildPublicChatEndpoint(baseUrl: string): string {
-  return `${cleanBaseUrl(baseUrl)}/api/v1/public/chat/ask`;
+  return `${cleanBaseUrl(baseUrl)}/public/chat/ask`;
 }
 
 /**

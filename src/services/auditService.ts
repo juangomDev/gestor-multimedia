@@ -67,7 +67,7 @@ function appendFilterParams(params: URLSearchParams, options?: AuditLogFilterOpt
 
 /**
  * Servicio para consultar y exportar el historial cronológico inmutable de acciones críticas
- * del sistema (`GET /api/v1/audit-logs` y `GET /api/v1/audit-logs/export`) para roles `ADMIN` y `MANAGER`.
+ * del sistema (`GET /audit-logs` y `GET /audit-logs/export`) para roles `ADMIN` y `MANAGER`.
  */
 export class AuditService {
   /**
@@ -84,7 +84,7 @@ export class AuditService {
     appendFilterParams(params, options);
 
     const qs = params.toString();
-    const endpoint = qs ? `/api/v1/audit-logs?${qs}` : '/api/v1/audit-logs';
+    const endpoint = qs ? `/audit-logs?${qs}` : '/audit-logs';
 
     const res = await apiClient.get<{
       logs?: AuditLogItem[];
@@ -112,7 +112,7 @@ export class AuditService {
 
   /**
    * Descarga con autenticación Bearer el historial filtrado de auditoría en CSV o Excel `.xlsx`
-   * (`GET /api/v1/audit-logs/export`).
+   * (`GET /audit-logs/export`).
    *
    * @param format Formato de exportación (`csv` o `xlsx`).
    * @param filters Filtros opcionales aplicados a la exportación.
@@ -125,7 +125,7 @@ export class AuditService {
     const params = new URLSearchParams();
     params.set('format', format);
     appendFilterParams(params, filters);
-    const endpoint = `/api/v1/audit-logs/export?${params.toString()}`;
+    const endpoint = `/audit-logs/export?${params.toString()}`;
     return apiClient.download(endpoint, `auditoria.${format}`);
   }
 }

@@ -29,7 +29,7 @@ export interface EditFolderDialogProps {
 
 /**
  * Diálogo para editar nombre, ubicación jerárquica (`parentId`) y privacidad de una carpeta
- * (`PATCH /api/v1/folders/:id`), protegiendo bóvedas de sistema (`shared`) y `General`.
+ * (`PATCH /folders/:id`), protegiendo bóvedas de sistema (`shared`) y `General`.
  */
 export const EditFolderDialog: React.FC<EditFolderDialogProps> = ({
   folder,

@@ -9,7 +9,7 @@ import type {
 } from '../types/notifications';
 
 /**
- * Parámetros de filtrado y paginación para consultar la bandeja de notificaciones (`GET /api/v1/notifications`).
+ * Parámetros de filtrado y paginación para consultar la bandeja de notificaciones (`GET /notifications`).
  */
 export interface FetchNotificationsParams {
   page?: number;
@@ -54,7 +54,7 @@ export function normalizeNotification(
  */
 export class NotificationsService {
   /**
-   * Obtiene el listado paginado de notificaciones del usuario (`GET /api/v1/notifications`).
+   * Obtiene el listado paginado de notificaciones del usuario (`GET /notifications`).
    */
   async fetchNotifications(
     params: FetchNotificationsParams = {}
@@ -65,7 +65,7 @@ export class NotificationsService {
     if (params.unreadOnly !== undefined) qs.set('unreadOnly', String(params.unreadOnly));
 
     const queryString = qs.toString();
-    const endpoint = queryString ? `/api/v1/notifications?${queryString}` : '/api/v1/notifications';
+    const endpoint = queryString ? `/notifications?${queryString}` : '/notifications';
 
     const res = await apiClient.get<{
       data?: Partial<NotificationItem>[];
@@ -86,46 +86,46 @@ export class NotificationsService {
   }
 
   /**
-   * Obtiene el conteo rápido de notificaciones no leídas (`GET /api/v1/notifications/unread-count`).
+   * Obtiene el conteo rápido de notificaciones no leídas (`GET /notifications/unread-count`).
    */
   async fetchUnreadCount(): Promise<number> {
     const res = await apiClient.get<
       UnreadCountResponse & { data?: UnreadCountResponse }
-    >('/api/v1/notifications/unread-count');
+    >('/notifications/unread-count');
     return Number(res?.unreadCount ?? res?.data?.unreadCount ?? 0);
   }
 
   /**
-   * Marca una notificación individual como leída (`PATCH /api/v1/notifications/:id/read`).
+   * Marca una notificación individual como leída (`PATCH /notifications/:id/read`).
    */
   async markNotificationAsRead(id: string): Promise<NotificationItem> {
     const res = await apiClient.patch<
       { notification?: Partial<NotificationItem>; data?: Partial<NotificationItem> } & Partial<NotificationItem>
-    >(`/api/v1/notifications/${id}/read`, {});
+    >(`/notifications/${id}/read`, {});
     return normalizeNotification(res?.notification || res?.data || res);
   }
 
   /**
-   * Marca todas las notificaciones pendientes de la bandeja como leídas (`PATCH /api/v1/notifications/read-all`).
+   * Marca todas las notificaciones pendientes de la bandeja como leídas (`PATCH /notifications/read-all`).
    */
   async markAllNotificationsAsRead(): Promise<{ updatedCount: number }> {
     const res = await apiClient.patch<{
       updatedCount?: number;
       data?: { updatedCount?: number };
-    }>('/api/v1/notifications/read-all', {});
+    }>('/notifications/read-all', {});
     return { updatedCount: Number(res?.updatedCount ?? res?.data?.updatedCount ?? 0) };
   }
 
   /**
-   * Elimina una notificación de la bandeja del usuario (`DELETE /api/v1/notifications/:id`).
+   * Elimina una notificación de la bandeja del usuario (`DELETE /notifications/:id`).
    */
   async deleteNotification(id: string): Promise<{ success: boolean }> {
-    const res = await apiClient.delete<{ success?: boolean }>(`/api/v1/notifications/${id}`);
+    const res = await apiClient.delete<{ success?: boolean }>(`/notifications/${id}`);
     return { success: res?.success ?? true };
   }
 
   /**
-   * Elimina en lote todas las notificaciones ya leídas del usuario (`DELETE /api/v1/notifications/read`).
+   * Elimina en lote todas las notificaciones ya leídas del usuario (`DELETE /notifications/read`).
    *
    * @returns Total de registros eliminados por el servidor (`deletedCount`).
    */
@@ -133,12 +133,12 @@ export class NotificationsService {
     const res = await apiClient.delete<{
       deletedCount?: number;
       data?: { deletedCount?: number };
-    }>('/api/v1/notifications/read');
+    }>('/notifications/read');
     return { deletedCount: Number(res?.deletedCount ?? res?.data?.deletedCount ?? 0) };
   }
 
   /**
-   * Suscribe al usuario o actualiza sus preferencias de alerta en un formulario (`POST /api/v1/forms/:id/subscribe`).
+   * Suscribe al usuario o actualiza sus preferencias de alerta en un formulario (`POST /forms/:id/subscribe`).
    */
   async subscribeToForm(
     formId: string,
@@ -146,7 +146,7 @@ export class NotificationsService {
   ): Promise<FormSubscription> {
     const res = await apiClient.post<
       { subscription?: FormSubscription; data?: FormSubscription } & Partial<FormSubscription>
-    >(`/api/v1/forms/${formId}/subscribe`, {
+    >(`/forms/${formId}/subscribe`, {
       notifyOnNewEntry: prefs.notifyOnNewEntry ?? true,
       notifyOnResolution: prefs.notifyOnResolution ?? true,
     });
@@ -162,22 +162,22 @@ export class NotificationsService {
   }
 
   /**
-   * Cancela la suscripción a las alertas de un formulario (`DELETE /api/v1/forms/:id/subscribe`).
+   * Cancela la suscripción a las alertas de un formulario (`DELETE /forms/:id/subscribe`).
    */
   async unsubscribeFromForm(formId: string): Promise<{ unsubscribed: boolean }> {
     const res = await apiClient.delete<{ unsubscribed?: boolean; success?: boolean }>(
-      `/api/v1/forms/${formId}/subscribe`
+      `/forms/${formId}/subscribe`
     );
     return { unsubscribed: res?.unsubscribed ?? res?.success ?? true };
   }
 
   /**
-   * Consulta el estado de suscripción actual del usuario en un formulario (`GET /api/v1/forms/:id/subscription`).
+   * Consulta el estado de suscripción actual del usuario en un formulario (`GET /forms/:id/subscription`).
    */
   async getFormSubscription(formId: string): Promise<FormSubscriptionStatusResponse> {
     const res = await apiClient.get<
       FormSubscriptionStatusResponse & { data?: FormSubscriptionStatusResponse }
-    >(`/api/v1/forms/${formId}/subscription`);
+    >(`/forms/${formId}/subscription`);
     const payload = res?.data || res;
     return {
       subscribed: Boolean(payload?.subscribed),

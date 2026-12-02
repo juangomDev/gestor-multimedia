@@ -7,7 +7,7 @@ describe('apiKeysService', () => {
     vi.clearAllMocks();
   });
 
-  it('lista API Keys invocando GET /api/v1/api-keys cuando la respuesta es un array', async () => {
+  it('lista API Keys invocando GET /api-keys cuando la respuesta es un array', async () => {
     const mockKeys = [
       {
         id: 'key-1',
@@ -23,11 +23,11 @@ describe('apiKeysService', () => {
     const getSpy = vi.spyOn(apiClient, 'get').mockResolvedValueOnce(mockKeys as never);
 
     const res = await apiKeysService.listApiKeys();
-    expect(getSpy).toHaveBeenCalledWith('/api/v1/api-keys');
+    expect(getSpy).toHaveBeenCalledWith('/api-keys');
     expect(res).toEqual(mockKeys);
   });
 
-  it('lista API Keys invocando GET /api/v1/api-keys cuando la respuesta viene encapsulada en { keys: [...] }', async () => {
+  it('lista API Keys invocando GET /api-keys cuando la respuesta viene encapsulada en { keys: [...] }', async () => {
     const mockKeys = [
       {
         id: 'key-1',
@@ -46,7 +46,7 @@ describe('apiKeysService', () => {
     expect(res).toEqual(mockKeys);
   });
 
-  it('crea una nueva API Key invocando POST /api/v1/api-keys', async () => {
+  it('crea una nueva API Key invocando POST /api-keys', async () => {
     const createdKey = {
       id: 'key-2',
       name: 'Production Key',
@@ -60,22 +60,22 @@ describe('apiKeysService', () => {
     const postSpy = vi.spyOn(apiClient, 'post').mockResolvedValueOnce(createdKey as never);
 
     const res = await apiKeysService.createApiKey({ name: 'Production Key', rateLimit: 200 });
-    expect(postSpy).toHaveBeenCalledWith('/api/v1/api-keys', {
+    expect(postSpy).toHaveBeenCalledWith('/api-keys', {
       name: 'Production Key',
       rateLimit: 200,
     });
     expect(res).toEqual(createdKey);
   });
 
-  it('elimina una API Key invocando DELETE /api/v1/api-keys/:id', async () => {
+  it('elimina una API Key invocando DELETE /api-keys/:id', async () => {
     const delSpy = vi.spyOn(apiClient, 'delete').mockResolvedValueOnce(undefined as never);
 
     const res = await apiKeysService.deleteApiKey('key-1');
-    expect(delSpy).toHaveBeenCalledWith('/api/v1/api-keys/key-1');
+    expect(delSpy).toHaveBeenCalledWith('/api-keys/key-1');
     expect(res).toBeUndefined();
   });
 
-  it('actualiza nombre, descripción, cuota y estado con PATCH /api/v1/api-keys/:id', async () => {
+  it('actualiza nombre, descripción, cuota y estado con PATCH /api-keys/:id', async () => {
     const updatedKey = {
       id: 'key-1',
       name: 'Pipeline BI V2',
@@ -95,7 +95,7 @@ describe('apiKeysService', () => {
       isActive: false,
     });
 
-    expect(patchSpy).toHaveBeenCalledWith('/api/v1/api-keys/key-1', {
+    expect(patchSpy).toHaveBeenCalledWith('/api-keys/key-1', {
       name: 'Pipeline BI V2',
       description: null,
       rateLimit: 300,

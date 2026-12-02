@@ -25,7 +25,7 @@ async function invalidateMany(
 }
 
 /**
- * Consulta imágenes paginadas y filtradas por carpeta/búsqueda (`GET /api/v1/images`).
+ * Consulta imágenes paginadas y filtradas por carpeta/búsqueda (`GET /images`).
  */
 export function useImagesQuery(options: FetchImagesOptions = {}, enabled: boolean = true) {
   return useQuery({
@@ -37,7 +37,7 @@ export function useImagesQuery(options: FetchImagesOptions = {}, enabled: boolea
 }
 
 /**
- * Consulta datasets tabulares paginados (`GET /api/v1/tables`).
+ * Consulta datasets tabulares paginados (`GET /tables`).
  */
 export function useTablesQuery(options: FetchTablesOptions = {}, enabled: boolean = true) {
   return useQuery({
@@ -71,7 +71,7 @@ export function useTableDataQuery(
 }
 
 /**
- * Consulta documentos PDF paginados y filtrados por carpeta/búsqueda (`GET /api/v1/pdfs`).
+ * Consulta documentos PDF paginados y filtrados por carpeta/búsqueda (`GET /pdfs`).
  */
 export function usePdfsQuery(options: FetchPdfsOptions = {}, enabled: boolean = true) {
   return useQuery({
@@ -97,7 +97,7 @@ export function usePdfExtractedTextQuery(
   });
 }
 
-/** Mutación para subir una imagen (`POST /api/v1/images`). */
+/** Mutación para subir una imagen (`POST /images`). */
 export function useUploadImageMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -107,7 +107,7 @@ export function useUploadImageMutation() {
   });
 }
 
-/** Mutación para renombrar una imagen (`PATCH /api/v1/images/:id`). */
+/** Mutación para renombrar una imagen (`PATCH /images/:id`). */
 export function useRenameImageMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -117,7 +117,7 @@ export function useRenameImageMutation() {
   });
 }
 
-/** Mutación para reemplazar el binario de una imagen en caliente (`PUT /api/v1/images/:id`). */
+/** Mutación para reemplazar el binario de una imagen en caliente (`PUT /images/:id`). */
 export function useReplaceImageMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -126,7 +126,7 @@ export function useReplaceImageMutation() {
   });
 }
 
-/** Mutación para actualizar la ficha técnica de una imagen (`PATCH /api/v1/images/:id/metadata`). */
+/** Mutación para actualizar la ficha técnica de una imagen (`PATCH /images/:id/metadata`). */
 export function useUpdateImageMetadataMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -136,7 +136,7 @@ export function useUpdateImageMetadataMutation() {
   });
 }
 
-/** Mutación para eliminar una imagen (`DELETE /api/v1/images/:id`). */
+/** Mutación para eliminar una imagen (`DELETE /images/:id`). */
 export function useDeleteImageMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -145,7 +145,7 @@ export function useDeleteImageMutation() {
   });
 }
 
-/** Mutación para mover una imagen a otra carpeta `IMAGE` (`PATCH /api/v1/images/:id/folder`). */
+/** Mutación para mover una imagen a otra carpeta `IMAGE` (`PATCH /images/:id/folder`). */
 export function useMoveImageMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -155,7 +155,7 @@ export function useMoveImageMutation() {
   });
 }
 
-/** Mutación para subir una tabla `.csv`, `.xlsx`, `.xls` o `.json` (`POST /api/v1/tables`). */
+/** Mutación para subir una tabla `.csv`, `.xlsx`, `.xls` o `.json` (`POST /tables`). */
 export function useUploadTableMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -165,7 +165,7 @@ export function useUploadTableMutation() {
   });
 }
 
-/** Mutación para renombrar una tabla (`PATCH /api/v1/tables/:id`). */
+/** Mutación para renombrar una tabla (`PATCH /tables/:id`). */
 export function useRenameTableMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -174,7 +174,7 @@ export function useRenameTableMutation() {
   });
 }
 
-/** Mutación para reemplazo Hot-Swap de tabla `.csv/.xlsx/.xls/.json` (`PUT /api/v1/tables/:id`). */
+/** Mutación para reemplazo Hot-Swap de tabla `.csv/.xlsx/.xls/.json` (`PUT /tables/:id`). */
 export function useHotSwapTableMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -183,7 +183,7 @@ export function useHotSwapTableMutation() {
   });
 }
 
-/** Mutación para actualizar la Ficha Técnica de una tabla (`PATCH /api/v1/tables/:id/metadata`). */
+/** Mutación para actualizar la Ficha Técnica de una tabla (`PATCH /tables/:id/metadata`). */
 export function useUpdateTableMetadataMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -193,7 +193,7 @@ export function useUpdateTableMetadataMutation() {
   });
 }
 
-/** Mutación para eliminar una tabla (`DELETE /api/v1/tables/:id`). */
+/** Mutación para eliminar una tabla (`DELETE /tables/:id`). */
 export function useDeleteTableMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -202,7 +202,7 @@ export function useDeleteTableMutation() {
   });
 }
 
-/** Mutación para mover una tabla a otra carpeta `TABLE` (`PATCH /api/v1/tables/:id/folder`). */
+/** Mutación para mover una tabla a otra carpeta `TABLE` (`PATCH /tables/:id/folder`). */
 export function useMoveTableMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -212,7 +212,7 @@ export function useMoveTableMutation() {
   });
 }
 
-/** Mutación para subir un PDF (`POST /api/v1/pdfs`). */
+/** Mutación para subir un PDF (`POST /pdfs`). */
 export function useUploadPdfMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -222,7 +222,7 @@ export function useUploadPdfMutation() {
   });
 }
 
-/** Mutación para renombrar un PDF (`PATCH /api/v1/pdfs/:id`). */
+/** Mutación para renombrar un PDF (`PATCH /pdfs/:id`). */
 export function useRenamePdfMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -231,7 +231,7 @@ export function useRenamePdfMutation() {
   });
 }
 
-/** Mutación para reemplazo Hot-Swap de un PDF (`PUT /api/v1/pdfs/:id`). */
+/** Mutación para reemplazo Hot-Swap de un PDF (`PUT /pdfs/:id`). */
 export function useHotSwapPdfMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -240,7 +240,7 @@ export function useHotSwapPdfMutation() {
   });
 }
 
-/** Mutación para actualizar metadatos semánticos de un PDF (`PATCH /api/v1/pdfs/:id/metadata`). */
+/** Mutación para actualizar metadatos semánticos de un PDF (`PATCH /pdfs/:id/metadata`). */
 export function useUpdatePdfMetadataMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -250,7 +250,7 @@ export function useUpdatePdfMetadataMutation() {
   });
 }
 
-/** Mutación para eliminar un PDF (`DELETE /api/v1/pdfs/:id`). */
+/** Mutación para eliminar un PDF (`DELETE /pdfs/:id`). */
 export function useDeletePdfMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -259,7 +259,7 @@ export function useDeletePdfMutation() {
   });
 }
 
-/** Mutación para mover un PDF a otra carpeta `PDF` (`PATCH /api/v1/pdfs/:id/folder`). */
+/** Mutación para mover un PDF a otra carpeta `PDF` (`PATCH /pdfs/:id/folder`). */
 export function useMovePdfMutation() {
   const qc = useQueryClient();
   return useMutation({

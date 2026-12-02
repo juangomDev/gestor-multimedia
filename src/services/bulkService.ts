@@ -12,7 +12,7 @@ export class BulkService {
     if (!ids || ids.length === 0) {
       return { totalRequested: 0, processedCount: 0, successful: [], failed: [] };
     }
-    const raw = await apiClient.post<unknown>('/api/v1/images/bulk-delete', { ids });
+    const raw = await apiClient.post<unknown>('/images/bulk-delete', { ids });
     return parseBulkResponse(raw, ids.length, ids);
   }
 
@@ -20,7 +20,7 @@ export class BulkService {
     if (!ids || ids.length === 0) {
       return { totalRequested: 0, processedCount: 0, successful: [], failed: [] };
     }
-    const raw = await apiClient.post<unknown>('/api/v1/images/bulk-move', {
+    const raw = await apiClient.post<unknown>('/images/bulk-move', {
       ids,
       targetFolderId,
     });
@@ -31,7 +31,7 @@ export class BulkService {
     if (!ids || ids.length === 0) {
       return { totalRequested: 0, processedCount: 0, successful: [], failed: [] };
     }
-    const raw = await apiClient.post<unknown>('/api/v1/tables/bulk-delete', { ids });
+    const raw = await apiClient.post<unknown>('/tables/bulk-delete', { ids });
     return parseBulkResponse(raw, ids.length, ids);
   }
 
@@ -39,7 +39,7 @@ export class BulkService {
     if (!ids || ids.length === 0) {
       return { totalRequested: 0, processedCount: 0, successful: [], failed: [] };
     }
-    const raw = await apiClient.post<unknown>('/api/v1/tables/bulk-move', {
+    const raw = await apiClient.post<unknown>('/tables/bulk-move', {
       ids,
       targetFolderId,
     });
@@ -50,7 +50,7 @@ export class BulkService {
     if (!ids || ids.length === 0) {
       return { totalRequested: 0, processedCount: 0, successful: [], failed: [] };
     }
-    const raw = await apiClient.post<unknown>('/api/v1/pdfs/bulk-delete', { ids });
+    const raw = await apiClient.post<unknown>('/pdfs/bulk-delete', { ids });
     return parseBulkResponse(raw, ids.length, ids);
   }
 
@@ -58,7 +58,7 @@ export class BulkService {
     if (!ids || ids.length === 0) {
       return { totalRequested: 0, processedCount: 0, successful: [], failed: [] };
     }
-    const raw = await apiClient.post<unknown>('/api/v1/pdfs/bulk-move', {
+    const raw = await apiClient.post<unknown>('/pdfs/bulk-move', {
       ids,
       targetFolderId,
     });

@@ -7,7 +7,7 @@ describe('auditService', () => {
     vi.clearAllMocks();
   });
 
-  it('llama a GET /api/v1/audit-logs con paginación y filtros', async () => {
+  it('llama a GET /audit-logs con paginación y filtros', async () => {
     const mockResponse = {
       logs: [
         {
@@ -41,12 +41,12 @@ describe('auditService', () => {
     });
 
     expect(getSpy).toHaveBeenCalledWith(
-      '/api/v1/audit-logs?page=2&limit=10&action=CREATE&resourceType=IMAGE&folderId=f-1'
+      '/audit-logs?page=2&limit=10&action=CREATE&resourceType=IMAGE&folderId=f-1'
     );
     expect(result).toEqual(mockResponse);
   });
 
-  it('llama a GET /api/v1/audit-logs sin parámetros opcionales', async () => {
+  it('llama a GET /audit-logs sin parámetros opcionales', async () => {
     const mockResponse = {
       logs: [],
       total: 0,
@@ -59,7 +59,7 @@ describe('auditService', () => {
 
     const result = await auditService.fetchAuditLogs();
 
-    expect(getSpy).toHaveBeenCalledWith('/api/v1/audit-logs');
+    expect(getSpy).toHaveBeenCalledWith('/audit-logs');
     expect(result.logs).toEqual([]);
   });
 
@@ -82,7 +82,7 @@ describe('auditService', () => {
     });
 
     expect(getSpy).toHaveBeenCalledWith(
-      '/api/v1/audit-logs?page=1&limit=25&actorId=u-7&from=2026-11-01T00%3A00%3A00.000Z&to=2026-11-25T23%3A59%3A59.999Z&search=ventas'
+      '/audit-logs?page=1&limit=25&actorId=u-7&from=2026-11-01T00%3A00%3A00.000Z&to=2026-11-25T23%3A59%3A59.999Z&search=ventas'
     );
 
     const blob = new Blob(['xlsx-bytes']);
@@ -100,7 +100,7 @@ describe('auditService', () => {
     });
 
     expect(downloadSpy).toHaveBeenCalledWith(
-      '/api/v1/audit-logs/export?format=xlsx&action=FORM_DELETE&resourceType=FORM&search=proveedores',
+      '/audit-logs/export?format=xlsx&action=FORM_DELETE&resourceType=FORM&search=proveedores',
       'auditoria.xlsx'
     );
     expect(exported.filename).toBe('auditoria.xlsx');

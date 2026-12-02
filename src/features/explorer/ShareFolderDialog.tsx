@@ -49,7 +49,7 @@ export const ShareFolderDialog: React.FC<ShareFolderDialogProps> = ({
   const revokeMutation = useRevokeShareMutation(folderId);
 
   const [selectedUserId, setSelectedUserId] = useState('');
-  const [initialPermission, setInitialPermission] = useState<'READ' | 'EDIT'>('READ');
+  const [initialPermission, setInitialPermission] = useState<'READ' | 'RESOLVE' | 'EDIT'>('READ');
 
   const sharesPayload = sharesQuery.data;
   const shares = Array.isArray(sharesPayload) ? sharesPayload : (sharesPayload?.shares ?? []);
@@ -113,13 +113,11 @@ export const ShareFolderDialog: React.FC<ShareFolderDialogProps> = ({
     }
   };
 
-  const handlePermissionChange = async (userId: string, permission: 'READ' | 'EDIT') => {
+  const handlePermissionChange = async (userId: string, permission: 'READ' | 'RESOLVE' | 'EDIT') => {
     try {
       await updatePermMutation.mutateAsync({ userId, permission });
-      showToast(
-        `Permiso actualizado a ${permission === 'EDIT' ? 'Edición' : 'Lectura'}`,
-        'info'
-      );
+      const label = permission === 'EDIT' ? 'Edición' : permission === 'RESOLVE' ? 'Dictaminar' : 'Lectura';
+      showToast(`Permiso actualizado a ${label}`, 'info');
     } catch (err: unknown) {
       const detail = (err as { detail?: string })?.detail;
       const message = err instanceof Error ? err.message : undefined;
@@ -204,10 +202,11 @@ export const ShareFolderDialog: React.FC<ShareFolderDialogProps> = ({
               aria-label="Permiso inicial"
               className={styles.select}
               value={initialPermission}
-              onChange={(e) => setInitialPermission(e.target.value as 'READ' | 'EDIT')}
+              onChange={(e) => setInitialPermission(e.target.value as 'READ' | 'RESOLVE' | 'EDIT')}
               disabled={candidateUsers.length === 0 || shareMutation.isPending}
             >
               <option value="READ">Lectura (READ)</option>
+              <option value="RESOLVE">Dictaminar formularios (RESOLVE)</option>
               <option value="EDIT">Edición (EDIT)</option>
             </select>
 
@@ -266,10 +265,11 @@ export const ShareFolderDialog: React.FC<ShareFolderDialogProps> = ({
                           className={styles.select}
                           value={share.permission || 'READ'}
                           onChange={(e) =>
-                            void handlePermissionChange(uid, e.target.value as 'READ' | 'EDIT')
+                            void handlePermissionChange(uid, e.target.value as 'READ' | 'RESOLVE' | 'EDIT')
                           }
                         >
                           <option value="READ">Lectura</option>
+                          <option value="RESOLVE">Dictaminar</option>
                           <option value="EDIT">Edición</option>
                         </select>
                       ) : (

@@ -35,7 +35,7 @@ function prependNotificationToCache(
 }
 
 /**
- * Hook de ciclo de vida de notificaciones en tiempo real vía SSE (`GET /api/v1/notifications/stream`
+ * Hook de ciclo de vida de notificaciones en tiempo real vía SSE (`GET /notifications/stream`
  * con `fetch` + `ReadableStream` y cabecera `Authorization: Bearer`).
  *
  * Al recibir `event: notification`, actualiza optimísticamente `unreadCount` y las listas en caché

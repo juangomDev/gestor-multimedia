@@ -23,18 +23,18 @@ function buildReportQueryString(params?: FormReportQueryParams): string {
 export class FormsReportsService {
   /**
    * Obtiene el consolidado mensual o anual de todos los formularios visibles
-   * (`GET /api/v1/forms/reports/overview`).
+   * (`GET /forms/reports/overview`).
    */
   async getOverview(params?: FormReportQueryParams): Promise<FormsReportsOverview> {
     const qs = buildReportQueryString(params);
-    return apiClient.get<FormsReportsOverview>(`/api/v1/forms/reports/overview${qs}`, {
+    return apiClient.get<FormsReportsOverview>(`/forms/reports/overview${qs}`, {
       timeoutMs: REPORTS_TIMEOUT_MS,
     });
   }
 
   /**
    * Obtiene el reporte analítico verboso de un formulario individual por UUID o slug
-   * (`GET /api/v1/forms/:id/report`).
+   * (`GET /forms/:id/report`).
    */
   async getFormReport(
     formIdOrSlug: string,
@@ -42,7 +42,7 @@ export class FormsReportsService {
   ): Promise<FormAnalyticalReport> {
     const qs = buildReportQueryString(params);
     return apiClient.get<FormAnalyticalReport>(
-      `/api/v1/forms/${encodeURIComponent(formIdOrSlug)}/report${qs}`,
+      `/forms/${encodeURIComponent(formIdOrSlug)}/report${qs}`,
       { timeoutMs: REPORTS_TIMEOUT_MS }
     );
   }

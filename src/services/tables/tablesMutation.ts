@@ -33,7 +33,7 @@ export interface RawApiTable {
  * Valida si un archivo es un dataset tabular soportado (`.csv`, `.xlsx`, `.xls` o `.json` — Fase 21).
  *
  * @param file Archivo seleccionado por el usuario.
- * @returns `true` cuando el MIME o la extensión son válidos para `/api/v1/tables`.
+ * @returns `true` cuando el MIME o la extensión son válidos para `/tables`.
  */
 export function isSupportedTableFile(file: File): boolean {
   const mime = (file.type || '').toLowerCase();
@@ -94,7 +94,7 @@ export function normalizeTableItem(
 }
 
 /**
- * Ejecuta el renombrado lógico de un dataset en `monolith-backend` (`PATCH /api/v1/tables/:id`).
+ * Ejecuta el renombrado lógico de un dataset en `monolith-backend` (`PATCH /tables/:id`).
  *
  * @param id Identificador UUID de la tabla.
  * @param tableName Nuevo nombre para el dataset (ej. `ventas_q4.json`).
@@ -107,7 +107,7 @@ export async function executeTableRename(id: string, tableName: string): Promise
   }
 
   const rawRes = await apiClient.patch<Partial<RawApiTable> & { table?: Partial<RawApiTable> }>(
-    `/api/v1/tables/${id}`,
+    `/tables/${id}`,
     { tableName: cleanName }
   );
   const res = rawRes?.table || rawRes || {};
@@ -119,7 +119,7 @@ export async function executeTableRename(id: string, tableName: string): Promise
 }
 
 /**
- * Ejecuta el reemplazo en caliente (Hot-Swap) del archivo físico de un dataset (`PUT /api/v1/tables/:id`).
+ * Ejecuta el reemplazo en caliente (Hot-Swap) del archivo físico de un dataset (`PUT /tables/:id`).
  * Soporta `.csv`, `.xlsx`, `.xls` y `.json` (Fase 21) conservando UUID, `shortCode` y URL pública.
  *
  * @param id Identificador UUID de la tabla a sustituir.
@@ -137,7 +137,7 @@ export async function executeTableHotSwap(id: string, file: File): Promise<Table
   formData.append('file', file);
 
   const rawRes = await apiClient.put<Partial<RawApiTable> & { table?: Partial<RawApiTable> }>(
-    `/api/v1/tables/${id}`,
+    `/tables/${id}`,
     formData
   );
   const res = rawRes?.table || rawRes || {};

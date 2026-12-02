@@ -19,7 +19,7 @@ export interface StorageStatsPanelProps {
 
 /**
  * Monitor de almacenamiento lógico (PostgreSQL), volumen de disco físico (`disk`),
- * top carpetas más pesadas y alerta preventiva cuando `warning: true` (`GET /api/v1/stats/storage`).
+ * top carpetas más pesadas y alerta preventiva cuando `warning: true` (`GET /stats/storage`).
  * Reutilizable tanto en `/admin/storage` (`ADMIN`) como en `/team` (`MANAGER`).
  */
 export const StorageStatsPanel: React.FC<StorageStatsPanelProps> = ({ enabled = true }) => {
@@ -35,7 +35,7 @@ export const StorageStatsPanel: React.FC<StorageStatsPanelProps> = ({ enabled = 
       <EmptyState
         icon={<HardDrive size={22} />}
         title="No se pudieron cargar las métricas de almacenamiento"
-        description="Verifica la conectividad con /api/v1/stats/storage."
+        description="Verifica la conectividad con /stats/storage."
         action={
           <Button
             variant="secondary"

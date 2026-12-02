@@ -108,7 +108,7 @@ describe('DataStudioPage, DataGrid y TableMetadataDialog (Fase 5.2)', () => {
     expect(await screen.findByText('Este')).toBeInTheDocument();
   });
 
-  it('guarda la Ficha Técnica completa vía TableMetadataDialog (PATCH /api/v1/tables/:id/metadata)', async () => {
+  it('guarda la Ficha Técnica completa vía TableMetadataDialog (PATCH /tables/:id/metadata)', async () => {
     vi.spyOn(tablesService, 'fetchTableDetails').mockResolvedValue(PAGE_1_FIXTURE);
     const updateMetaSpy = vi.spyOn(tablesService, 'updateTableMetadata').mockResolvedValue({
       id: 'tbl-uuid-1',

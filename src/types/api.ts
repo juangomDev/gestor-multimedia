@@ -101,7 +101,7 @@ export interface ApiFolder {
   isPrivate?: boolean;
   itemCount?: number;
   permission?: 'READ' | 'WRITE' | 'OWNER' | null;
-  myPermission?: 'READ' | 'EDIT' | 'ADMIN';
+  myPermission?: 'READ' | 'RESOLVE' | 'EDIT' | 'ADMIN';
   createdAt?: string;
   updatedAt?: string;
 }
@@ -127,7 +127,7 @@ export interface ApiFolderShare {
   username?: string;
   role?: string;
   user?: { id?: string; username?: string; role?: string } | null;
-  permission: 'READ' | 'WRITE';
+  permission: 'READ' | 'RESOLVE' | 'EDIT' | 'WRITE';
   createdAt?: string;
 }
 
@@ -180,6 +180,7 @@ export interface ApiUser {
   username: string;
   role: 'ADMIN' | 'MANAGER' | 'COLLABORATOR';
   isActive: boolean;
+  profile?: Record<string, unknown> | null;
   createdAt?: string;
   updatedAt?: string;
   managerId?: string | null;

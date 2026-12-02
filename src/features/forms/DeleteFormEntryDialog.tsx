@@ -32,7 +32,7 @@ export interface DeleteFormEntryDialogProps {
 }
 
 /**
- * Diálogo de confirmación explícita para `DELETE /api/v1/forms/entries/:id`.
+ * Diálogo de confirmación explícita para `DELETE /forms/entries/:id`.
  * Advierte que la eliminación es permanente en PostgreSQL y remueve todas las filas
  * sincronizadas en el artefacto `.data.json.gz` de la tabla abierta vinculada.
  */

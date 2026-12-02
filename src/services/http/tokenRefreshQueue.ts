@@ -77,7 +77,7 @@ export class TokenRefreshQueue {
   }
 
   /**
-   * Ejecuta o comparte un único `POST /api/v1/auth/refresh` usando cookies `HttpOnly`.
+   * Ejecuta o comparte un único `POST /auth/refresh` usando cookies `HttpOnly`.
    * Si falla (HTTP sin TLS a los 15 min o cookie revocada), limpia sesión y notifica `onUnauthorized`.
    */
   public async refreshToken(refreshUrl: string): Promise<string> {

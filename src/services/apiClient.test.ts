@@ -47,7 +47,7 @@ describe('apiClient (v2 — Bearer, RFC 7807, FormData y Descargas)', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    const res = await apiClient.delete('/api/v1/images/123');
+    const res = await apiClient.delete('/images/123');
     expect(res).toBeUndefined();
     const [, calledInit] = fetchMock.mock.calls[0];
     expect((calledInit.headers as Headers).get('Content-Type')).toBeNull();
@@ -76,7 +76,7 @@ describe('apiClient (v2 — Bearer, RFC 7807, FormData y Descargas)', () => {
       });
     vi.stubGlobal('fetch', fetchMock);
 
-    const patchRes = await apiClient.patch<{ updated: boolean }>('/api/v1/images/img-123', {
+    const patchRes = await apiClient.patch<{ updated: boolean }>('/images/img-123', {
       originalName: 'nuevo-banner.png',
     });
     expect(patchRes.updated).toBe(true);
@@ -86,7 +86,7 @@ describe('apiClient (v2 — Bearer, RFC 7807, FormData y Descargas)', () => {
 
     const formData = new FormData();
     formData.append('file', new Blob(['fake'], { type: 'image/png' }), 'banner.png');
-    const putFormRes = await apiClient.put<{ replaced: boolean }>('/api/v1/images/img-123', formData);
+    const putFormRes = await apiClient.put<{ replaced: boolean }>('/images/img-123', formData);
     expect(putFormRes.replaced).toBe(true);
     expect((fetchMock.mock.calls[1][1].headers as Headers).get('Content-Type')).toBeNull();
 
@@ -109,18 +109,18 @@ describe('apiClient (v2 — Bearer, RFC 7807, FormData y Descargas)', () => {
           status: 400,
           detail: 'El archivo excede el tamaño máximo permitido de 50MB',
           code: 'PAYLOAD_TOO_LARGE',
-          instance: '/api/v1/images',
+          instance: '/images',
           invalidParams: [{ name: 'file', reason: 'Tamaño excedido' }],
         }),
       }).mockRejectedValueOnce(new Error('Failed to fetch'))
     );
 
-    await expect(apiClient.post('/api/v1/images', {})).rejects.toMatchObject({
+    await expect(apiClient.post('/images', {})).rejects.toMatchObject({
       status: 400,
       code: 'PAYLOAD_TOO_LARGE',
       detail: 'El archivo excede el tamaño máximo permitido de 50MB',
       title: 'Bad Request',
-      instance: '/api/v1/images',
+      instance: '/images',
       invalidParams: [{ name: 'file', reason: 'Tamaño excedido' }],
     });
 
@@ -207,7 +207,7 @@ describe('apiClient (v2 — Bearer, RFC 7807, FormData y Descargas)', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    const res = await apiClient.post('/api/v1/auth/logout', undefined, {
+    const res = await apiClient.post('/auth/logout', undefined, {
       skipAuth: true,
       timeoutMs: 8000,
     });
@@ -231,7 +231,7 @@ describe('apiClient (v2 — Bearer, RFC 7807, FormData y Descargas)', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    const pending = apiClient.get('/api/v1/images', { signal: external.signal, timeoutMs: 30_000 });
+    const pending = apiClient.get('/images', { signal: external.signal, timeoutMs: 30_000 });
     external.abort();
 
     await expect(pending).rejects.toMatchObject({

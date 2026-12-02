@@ -7,7 +7,7 @@ import type { NotificationsPaginatedResponse } from '../types/notifications';
 import { queryKeys } from './queryKeys';
 
 /**
- * Consulta la bandeja paginada de notificaciones del usuario (`GET /api/v1/notifications`).
+ * Consulta la bandeja paginada de notificaciones del usuario (`GET /notifications`).
  */
 export function useNotificationsListQuery(
   params: FetchNotificationsParams = {},
@@ -22,7 +22,7 @@ export function useNotificationsListQuery(
 }
 
 /**
- * Consulta el contador rápido de notificaciones no leídas (`GET /api/v1/notifications/unread-count`).
+ * Consulta el contador rápido de notificaciones no leídas (`GET /notifications/unread-count`).
  */
 export function useUnreadNotificationsCountQuery(enabled: boolean = true) {
   return useQuery({
@@ -34,7 +34,7 @@ export function useUnreadNotificationsCountQuery(enabled: boolean = true) {
 
 /**
  * Mutación optimista para marcar una notificación individual como leída
- * (`PATCH /api/v1/notifications/:id/read`), con rollback automático si falla el servidor.
+ * (`PATCH /notifications/:id/read`), con rollback automático si falla el servidor.
  */
 export function useMarkNotificationReadMutation() {
   const queryClient = useQueryClient();
@@ -100,7 +100,7 @@ export function useMarkNotificationReadMutation() {
 
 /**
  * Mutación optimista para marcar toda la bandeja como leída
- * (`PATCH /api/v1/notifications/read-all`), con rollback seguro ante errores.
+ * (`PATCH /notifications/read-all`), con rollback seguro ante errores.
  */
 export function useMarkAllNotificationsReadMutation() {
   const queryClient = useQueryClient();
@@ -146,7 +146,7 @@ export function useMarkAllNotificationsReadMutation() {
 }
 
 /**
- * Mutación optimista para eliminar una notificación (`DELETE /api/v1/notifications/:id`).
+ * Mutación optimista para eliminar una notificación (`DELETE /notifications/:id`).
  */
 export function useDeleteNotificationMutation() {
   const queryClient = useQueryClient();
@@ -203,7 +203,7 @@ export function useDeleteNotificationMutation() {
 
 /**
  * Mutación optimista para limpiar todas las notificaciones ya leídas
- * (`DELETE /api/v1/notifications/read`), con rollback seguro ante errores.
+ * (`DELETE /notifications/read`), con rollback seguro ante errores.
  */
 export function useDeleteReadNotificationsMutation() {
   const queryClient = useQueryClient();

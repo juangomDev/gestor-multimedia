@@ -1,6 +1,6 @@
 /**
  * Contratos tipados para el sistema de Reportes Analíticos de Formularios
- * (`GET /api/v1/forms/reports/overview` y `GET /api/v1/forms/:id/report`).
+ * (`GET /forms/reports/overview` y `GET /forms/:id/report`).
  * @module types/reports
  */
 

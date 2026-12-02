@@ -60,7 +60,7 @@ describe('AuthContext', () => {
     expect(screen.getByTestId('auth-status')).toHaveTextContent('GUEST');
   });
 
-  it('synchronizes user profile via GET /api/v1/auth/me on mount when token exists', async () => {
+  it('synchronizes user profile via GET /auth/me on mount when token exists', async () => {
     vi.spyOn(authService, 'getSession').mockReturnValue({
       token: 'jwt.token.stored',
       user: { id: 'u-cached', username: 'cached_name', role: 'ADMIN' },

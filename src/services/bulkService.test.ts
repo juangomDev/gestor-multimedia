@@ -7,7 +7,7 @@ describe('bulkService (v2 — Stateless HTTP)', () => {
     vi.restoreAllMocks();
   });
 
-  it('bulkDeleteImages calls POST /api/v1/images/bulk-delete and returns report', async () => {
+  it('bulkDeleteImages calls POST /images/bulk-delete and returns report', async () => {
     const postSpy = vi.spyOn(apiClient, 'post').mockResolvedValue({
       totalRequested: 2,
       successful: ['img-1', 'img-2'],
@@ -16,13 +16,13 @@ describe('bulkService (v2 — Stateless HTTP)', () => {
 
     const report = await bulkService.bulkDeleteImages(['img-1', 'img-2']);
 
-    expect(postSpy).toHaveBeenCalledWith('/api/v1/images/bulk-delete', {
+    expect(postSpy).toHaveBeenCalledWith('/images/bulk-delete', {
       ids: ['img-1', 'img-2'],
     });
     expect(report.successful).toEqual(['img-1', 'img-2']);
   });
 
-  it('bulkMoveImages calls POST /api/v1/images/bulk-move with targetFolderId', async () => {
+  it('bulkMoveImages calls POST /images/bulk-move with targetFolderId', async () => {
     const postSpy = vi.spyOn(apiClient, 'post').mockResolvedValue({
       totalRequested: 2,
       successful: ['img-1', 'img-2'],
@@ -31,14 +31,14 @@ describe('bulkService (v2 — Stateless HTTP)', () => {
 
     const report = await bulkService.bulkMoveImages(['img-1', 'img-2'], 'fld-target-1');
 
-    expect(postSpy).toHaveBeenCalledWith('/api/v1/images/bulk-move', {
+    expect(postSpy).toHaveBeenCalledWith('/images/bulk-move', {
       ids: ['img-1', 'img-2'],
       targetFolderId: 'fld-target-1',
     });
     expect(report.successful).toHaveLength(2);
   });
 
-  it('bulkDeleteTables calls POST /api/v1/tables/bulk-delete', async () => {
+  it('bulkDeleteTables calls POST /tables/bulk-delete', async () => {
     const postSpy = vi.spyOn(apiClient, 'post').mockResolvedValue({
       totalRequested: 1,
       successful: ['tbl-1'],
@@ -47,13 +47,13 @@ describe('bulkService (v2 — Stateless HTTP)', () => {
 
     const report = await bulkService.bulkDeleteTables(['tbl-1']);
 
-    expect(postSpy).toHaveBeenCalledWith('/api/v1/tables/bulk-delete', {
+    expect(postSpy).toHaveBeenCalledWith('/tables/bulk-delete', {
       ids: ['tbl-1'],
     });
     expect(report.successful).toEqual(['tbl-1']);
   });
 
-  it('bulkMoveTables calls POST /api/v1/tables/bulk-move with targetFolderId', async () => {
+  it('bulkMoveTables calls POST /tables/bulk-move with targetFolderId', async () => {
     const postSpy = vi.spyOn(apiClient, 'post').mockResolvedValue({
       totalRequested: 1,
       successful: ['tbl-1'],
@@ -62,14 +62,14 @@ describe('bulkService (v2 — Stateless HTTP)', () => {
 
     const report = await bulkService.bulkMoveTables(['tbl-1'], 'fld-target-tables');
 
-    expect(postSpy).toHaveBeenCalledWith('/api/v1/tables/bulk-move', {
+    expect(postSpy).toHaveBeenCalledWith('/tables/bulk-move', {
       ids: ['tbl-1'],
       targetFolderId: 'fld-target-tables',
     });
     expect(report.successful).toEqual(['tbl-1']);
   });
 
-  it('bulkDeletePdfs calls POST /api/v1/pdfs/bulk-delete and returns report', async () => {
+  it('bulkDeletePdfs calls POST /pdfs/bulk-delete and returns report', async () => {
     const postSpy = vi.spyOn(apiClient, 'post').mockResolvedValue({
       totalRequested: 2,
       successful: ['pdf-1', 'pdf-2'],
@@ -78,13 +78,13 @@ describe('bulkService (v2 — Stateless HTTP)', () => {
 
     const report = await bulkService.bulkDeletePdfs(['pdf-1', 'pdf-2']);
 
-    expect(postSpy).toHaveBeenCalledWith('/api/v1/pdfs/bulk-delete', {
+    expect(postSpy).toHaveBeenCalledWith('/pdfs/bulk-delete', {
       ids: ['pdf-1', 'pdf-2'],
     });
     expect(report.successful).toEqual(['pdf-1', 'pdf-2']);
   });
 
-  it('bulkMovePdfs calls POST /api/v1/pdfs/bulk-move with targetFolderId', async () => {
+  it('bulkMovePdfs calls POST /pdfs/bulk-move with targetFolderId', async () => {
     const postSpy = vi.spyOn(apiClient, 'post').mockResolvedValue({
       totalRequested: 1,
       successful: ['pdf-1'],
@@ -93,7 +93,7 @@ describe('bulkService (v2 — Stateless HTTP)', () => {
 
     const report = await bulkService.bulkMovePdfs(['pdf-1'], 'fld-target-pdfs');
 
-    expect(postSpy).toHaveBeenCalledWith('/api/v1/pdfs/bulk-move', {
+    expect(postSpy).toHaveBeenCalledWith('/pdfs/bulk-move', {
       ids: ['pdf-1'],
       targetFolderId: 'fld-target-pdfs',
     });

@@ -30,7 +30,7 @@ describe('tablesService (v2 — .csv/.xlsx/.json, Formato Rico, MetadataCard y M
     await expect(tablesService.hotSwapTable('tbl-1', badFile)).rejects.toThrow('.json');
   });
 
-  it('uploadTable() sube .csv y .json a POST /api/v1/tables sin tocar localStorage', async () => {
+  it('uploadTable() sube .csv y .json a POST /tables sin tocar localStorage', async () => {
     const csvFile = new File(['id,nombre\n1,Alpha'], 'metricas.csv', { type: 'text/csv' });
     const jsonFile = new File([JSON.stringify([{ region: 'Norte', ventas: 1200 }])], 'q4.json', {
       type: 'application/json',
@@ -100,7 +100,7 @@ describe('tablesService (v2 — .csv/.xlsx/.json, Formato Rico, MetadataCard y M
     });
 
     expect(getSpy).toHaveBeenCalledWith(
-      '/api/v1/tables?page=2&limit=10&folderId=folder-finanzas&search=ventas_2026'
+      '/tables?page=2&limit=10&folderId=folder-finanzas&search=ventas_2026'
     );
     expect(items[0].url).toBe('http://app.sslip.io/t/tpg01');
     expect(items[0].metadataCard).toEqual({ title: 'Indicadores Financieros', unit: 'USD' });
@@ -171,7 +171,7 @@ describe('tablesService (v2 — .csv/.xlsx/.json, Formato Rico, MetadataCard y M
       });
 
     const renamed = await tablesService.renameTable('tbl-123', 'nuevo_balance.xlsx');
-    expect(patchSpy).toHaveBeenNthCalledWith(1, '/api/v1/tables/tbl-123', {
+    expect(patchSpy).toHaveBeenNthCalledWith(1, '/tables/tbl-123', {
       tableName: 'nuevo_balance.xlsx',
     });
     expect(renamed.tableName).toBe('nuevo_balance.xlsx');
@@ -181,7 +181,7 @@ describe('tablesService (v2 — .csv/.xlsx/.json, Formato Rico, MetadataCard y M
       unit: 'habitantes',
       hasSummaryRows: true,
     });
-    expect(patchSpy).toHaveBeenNthCalledWith(2, '/api/v1/tables/tbl-123/metadata', {
+    expect(patchSpy).toHaveBeenNthCalledWith(2, '/tables/tbl-123/metadata', {
       title: 'Censo 2026',
       unit: 'habitantes',
       hasSummaryRows: true,
@@ -205,7 +205,7 @@ describe('tablesService (v2 — .csv/.xlsx/.json, Formato Rico, MetadataCard y M
       'tbl-123',
       new File(['[{"id":1}]'], 'actualizado.json', { type: 'application/json' })
     );
-    expect(putSpy).toHaveBeenCalledWith('/api/v1/tables/tbl-123', expect.any(FormData));
+    expect(putSpy).toHaveBeenCalledWith('/tables/tbl-123', expect.any(FormData));
     expect(replaced.urlWithVersion).toContain('?v=999999');
 
     const deleteSpy = vi
@@ -213,7 +213,7 @@ describe('tablesService (v2 — .csv/.xlsx/.json, Formato Rico, MetadataCard y M
       .mockResolvedValueOnce(undefined)
       .mockRejectedValueOnce(new ApiError(404, 'NOT_FOUND', 'No existe'));
     await tablesService.deleteTable('tbl-123');
-    expect(deleteSpy).toHaveBeenCalledWith('/api/v1/tables/tbl-123');
+    expect(deleteSpy).toHaveBeenCalledWith('/tables/tbl-123');
     await expect(tablesService.deleteTable('tbl-123')).rejects.toThrow('No existe');
   });
 

@@ -29,10 +29,10 @@ export function fieldKeyFromLabel(label: string): string {
 }
 
 /**
- * Construye el endpoint público de envío de entradas (`POST /api/v1/public/forms/:slug/entries`).
+ * Construye el endpoint público de envío de entradas (`POST /public/forms/:slug/entries`).
  */
 export function buildPublicFormEndpoint(baseUrl: string, slug: string): string {
-  return `${cleanBaseUrl(baseUrl)}/api/v1/public/forms/${encodeURIComponent(slug)}/entries`;
+  return `${cleanBaseUrl(baseUrl)}/public/forms/${encodeURIComponent(slug)}/entries`;
 }
 
 /**

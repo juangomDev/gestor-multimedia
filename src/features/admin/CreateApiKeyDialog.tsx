@@ -18,7 +18,7 @@ export interface CreateApiKeyDialogProps {
 }
 
 /**
- * Diálogo editorial para emitir una nueva clave API M2M (`POST /api/v1/api-keys`).
+ * Diálogo editorial para emitir una nueva clave API M2M (`POST /api-keys`).
  */
 export const CreateApiKeyDialog: React.FC<CreateApiKeyDialogProps> = ({
   open,

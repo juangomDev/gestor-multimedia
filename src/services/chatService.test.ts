@@ -7,7 +7,7 @@ describe('chatService — Module 16 (Tabular RAG & Public Widget Endpoints)', ()
     vi.restoreAllMocks();
   });
 
-  it('askInternal() posts to /api/v1/chat/ask with optional folderId and shortCode', async () => {
+  it('askInternal() posts to /chat/ask with optional folderId and shortCode', async () => {
     const postSpy = vi.spyOn(apiClient, 'post').mockResolvedValue({
       answer: 'El total de ventas en 2026 fue de 1.250.000 USD.',
       foundInSystem: true,
@@ -32,7 +32,7 @@ describe('chatService — Module 16 (Tabular RAG & Public Widget Endpoints)', ()
       'vnt2026'
     );
 
-    expect(postSpy).toHaveBeenCalledWith('/api/v1/chat/ask', {
+    expect(postSpy).toHaveBeenCalledWith('/chat/ask', {
       question: '¿Cuál fue el total de ventas?',
       folderId: 'folder-uuid-10',
       shortCode: 'vnt2026',
@@ -43,18 +43,18 @@ describe('chatService — Module 16 (Tabular RAG & Public Widget Endpoints)', ()
     expect(result.chartData?.percentages).toEqual([60, 40]);
   });
 
-  it('getInternalSuggestions() calls authenticated GET /api/v1/chat/suggestions without skipAuth', async () => {
+  it('getInternalSuggestions() calls authenticated GET /chat/suggestions without skipAuth', async () => {
     const getSpy = vi.spyOn(apiClient, 'get').mockResolvedValue({
       suggestions: ['¿Cuál es el resumen de egresos privados?'],
     });
 
     const suggestions = await chatService.getInternalSuggestions('priv-folder-9');
 
-    expect(getSpy).toHaveBeenCalledWith('/api/v1/chat/suggestions?folderId=priv-folder-9');
+    expect(getSpy).toHaveBeenCalledWith('/chat/suggestions?folderId=priv-folder-9');
     expect(suggestions).toEqual(['¿Cuál es el resumen de egresos privados?']);
   });
 
-  it('getPublicSuggestions() calls GET /api/v1/public/chat/suggestions with skipAuth', async () => {
+  it('getPublicSuggestions() calls GET /public/chat/suggestions with skipAuth', async () => {
     const getSpy = vi.spyOn(apiClient, 'get').mockResolvedValue({
       suggestions: [
         '¿Cuál es la distribución por región?',
@@ -65,14 +65,14 @@ describe('chatService — Module 16 (Tabular RAG & Public Widget Endpoints)', ()
     const suggestions = await chatService.getPublicSuggestions('pub-folder-1');
 
     expect(getSpy).toHaveBeenCalledWith(
-      '/api/v1/public/chat/suggestions?folderId=pub-folder-1',
+      '/public/chat/suggestions?folderId=pub-folder-1',
       { skipAuth: true }
     );
     expect(suggestions).toHaveLength(2);
     expect(suggestions[0]).toContain('distribución por región');
   });
 
-  it('askPublic() posts to /api/v1/public/chat/ask with skipAuth', async () => {
+  it('askPublic() posts to /public/chat/ask with skipAuth', async () => {
     const postSpy = vi.spyOn(apiClient, 'post').mockResolvedValue({
       answer: 'No se encontraron registros públicos para esa consulta.',
       foundInSystem: false,
@@ -83,7 +83,7 @@ describe('chatService — Module 16 (Tabular RAG & Public Widget Endpoints)', ()
     const res = await chatService.askPublic('¿Datos de 1990?', 'pub-folder-1');
 
     expect(postSpy).toHaveBeenCalledWith(
-      '/api/v1/public/chat/ask',
+      '/public/chat/ask',
       {
         question: '¿Datos de 1990?',
         folderId: 'pub-folder-1',

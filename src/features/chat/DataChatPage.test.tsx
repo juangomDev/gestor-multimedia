@@ -146,7 +146,7 @@ describe('DataChatPage, ChatMessageBubble (usedAi), Citas, Gráficos y PublicWid
     expect(await screen.findByTestId('table-route-target')).toBeInTheDocument();
   });
 
-  it('prueba el PublicWidgetDrawer contra POST /api/v1/public/chat/ask con usedAi, maneja 429 y genera snippets HTML/React', async () => {
+  it('prueba el PublicWidgetDrawer contra POST /public/chat/ask con usedAi, maneja 429 y genera snippets HTML/React', async () => {
     vi.spyOn(chatService, 'getInternalSuggestions').mockResolvedValue([]);
     const askPublicSpy = vi
       .spyOn(chatService, 'askPublic')
@@ -182,7 +182,7 @@ describe('DataChatPage, ChatMessageBubble (usedAi), Citas, Gráficos y PublicWid
     fireEvent.click(embedTab);
 
     const snippetEl = await screen.findByTestId('public-widget-snippet');
-    expect(snippetEl).toHaveTextContent('http://localhost:3000/api/v1/public/chat/ask');
+    expect(snippetEl).toHaveTextContent('http://localhost:3000/public/chat/ask');
     expect(snippetEl).toHaveTextContent('usedAi');
 
     fireEvent.click(screen.getByRole('button', { name: 'React (TSX)' }));

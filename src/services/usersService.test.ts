@@ -8,7 +8,7 @@ describe('UsersService (v2 Stateless RBAC User Administration)', () => {
     vi.restoreAllMocks();
   });
 
-  it('listUsers() calls GET /api/v1/users and normalizes records without localStorage side effects', async () => {
+  it('listUsers() calls GET /users and normalizes records without localStorage side effects', async () => {
     const getSpy = vi.spyOn(apiClient, 'get').mockResolvedValue({
       users: [
         {
@@ -32,7 +32,7 @@ describe('UsersService (v2 Stateless RBAC User Administration)', () => {
 
     const users = await usersService.listUsers();
 
-    expect(getSpy).toHaveBeenCalledWith('/api/v1/users');
+    expect(getSpy).toHaveBeenCalledWith('/users');
     expect(users).toHaveLength(2);
     expect(users[0]).toEqual({
       id: 'mgr-1',
@@ -71,7 +71,7 @@ describe('UsersService (v2 Stateless RBAC User Administration)', () => {
     expect(result.user.role).toBe('MANAGER');
   });
 
-  it('updateUserStatus() calls PATCH /api/v1/users/:id/status', async () => {
+  it('updateUserStatus() calls PATCH /users/:id/status', async () => {
     const patchSpy = vi.spyOn(apiClient, 'patch').mockResolvedValue({
       user: {
         id: 'col-99',
@@ -85,31 +85,31 @@ describe('UsersService (v2 Stateless RBAC User Administration)', () => {
 
     const res = await usersService.updateUserStatus('col-99', false);
 
-    expect(patchSpy).toHaveBeenCalledWith('/api/v1/users/col-99/status', {
+    expect(patchSpy).toHaveBeenCalledWith('/users/col-99/status', {
       isActive: false,
     });
     expect(res.user.isActive).toBe(false);
   });
 
-  it('resetUserPassword() calls PATCH /api/v1/users/:id/password with newPassword', async () => {
+  it('resetUserPassword() calls PATCH /users/:id/password with newPassword', async () => {
     const patchSpy = vi.spyOn(apiClient, 'patch').mockResolvedValue({
       message: 'Contraseña restablecida exitosamente',
     });
 
     const res = await usersService.resetUserPassword('col-99', 'NuevaClaveSegura2026');
 
-    expect(patchSpy).toHaveBeenCalledWith('/api/v1/users/col-99/password', {
+    expect(patchSpy).toHaveBeenCalledWith('/users/col-99/password', {
       newPassword: 'NuevaClaveSegura2026',
     });
     expect(res.message).toContain('restablecida');
   });
 
-  it('deleteUser() calls DELETE /api/v1/users/:id', async () => {
+  it('deleteUser() calls DELETE /users/:id', async () => {
     const deleteSpy = vi.spyOn(apiClient, 'delete').mockResolvedValue({ deleted: true });
 
     const res = await usersService.deleteUser('col-50');
 
-    expect(deleteSpy).toHaveBeenCalledWith('/api/v1/users/col-50');
+    expect(deleteSpy).toHaveBeenCalledWith('/users/col-50');
     expect(res.deleted).toBe(true);
   });
 
@@ -142,7 +142,7 @@ describe('UsersService (v2 Stateless RBAC User Administration)', () => {
     });
 
     expect(getSpy).toHaveBeenCalledWith(
-      '/api/v1/users?search=ana&role=COLLABORATOR&isActive=true&page=2&limit=10'
+      '/users?search=ana&role=COLLABORATOR&isActive=true&page=2&limit=10'
     );
     expect(pageRes.users).toHaveLength(1);
     expect(pageRes.total).toBe(14);

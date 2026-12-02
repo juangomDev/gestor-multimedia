@@ -21,7 +21,7 @@ function normalizeUser(raw: Partial<ApiUser> & { id?: string; username?: string 
 }
 
 /**
- * Parámetros de filtrado y paginación server-side para `GET /api/v1/users`.
+ * Parámetros de filtrado y paginación server-side para `GET /users`.
  */
 export interface FetchUsersOptions {
   /** Búsqueda por nombre de usuario (`search`). */
@@ -37,7 +37,7 @@ export interface FetchUsersOptions {
 }
 
 /**
- * Respuesta paginada normalizada de usuarios (`GET /api/v1/users`).
+ * Respuesta paginada normalizada de usuarios (`GET /users`).
  */
 export interface PaginatedUsersResponse {
   users: User[];
@@ -56,17 +56,17 @@ function buildUsersEndpoint(options?: FetchUsersOptions): string {
   if (options?.page !== undefined) params.set('page', String(options.page));
   if (options?.limit !== undefined) params.set('limit', String(options.limit));
   const qs = params.toString();
-  return qs ? `/api/v1/users?${qs}` : '/api/v1/users';
+  return qs ? `/users?${qs}` : '/users';
 }
 
 /**
  * Servicio sin estado de administración jerárquica de usuarios RBAC (`monolith-backend`).
- * Cubre las 5 rutas de `/api/v1/users` con soporte de filtrado y paginación server-side.
+ * Cubre las 5 rutas de `/users` con soporte de filtrado y paginación server-side.
  */
 export class UsersService {
   /**
    * Obtiene el listado paginado y filtrado server-side de usuarios según la jerarquía del usuario
-   * en sesión (`GET /api/v1/users`).
+   * en sesión (`GET /users`).
    *
    * @param options Filtros opcionales (`search`, `role`, `isActive`, `page`, `limit`).
    * @returns Usuarios normalizados y metadatos de paginación.
@@ -101,7 +101,7 @@ export class UsersService {
 
   /**
    * Obtiene la lista plana de usuarios visibles según la jerarquía del usuario en sesión
-   * (`GET /api/v1/users`), útil en selectores de compartición y vistas resumidas.
+   * (`GET /users`), útil en selectores de compartición y vistas resumidas.
    *
    * @param options Filtros opcionales.
    * @returns Lista de usuarios registrados en PostgreSQL.
@@ -112,7 +112,7 @@ export class UsersService {
   }
 
   /**
-   * Crea un nuevo usuario respetando la jerarquía RBAC (`POST /api/v1/users`).
+   * Crea un nuevo usuario respetando la jerarquía RBAC (`POST /users`).
    *
    * @param payload Credenciales y rol del nuevo usuario.
    * @returns El usuario recién creado.
@@ -123,14 +123,14 @@ export class UsersService {
   }
 
   /**
-   * Activa o suspende la cuenta de un usuario subordinado (`PATCH /api/v1/users/:id/status`).
+   * Activa o suspende la cuenta de un usuario subordinado (`PATCH /users/:id/status`).
    *
    * @param userId UUID del usuario a modificar.
    * @param isActive Nuevo estado (`true` activo, `false` suspendido).
    * @returns El usuario con su estado actualizado.
    */
   async updateUserStatus(userId: string, isActive: boolean): Promise<{ user: User }> {
-    const res = await apiClient.patch<{ user?: ApiUser }>(`/api/v1/users/${userId}/status`, {
+    const res = await apiClient.patch<{ user?: ApiUser }>(`/users/${userId}/status`, {
       isActive,
     });
     const updatedUser = normalizeUser({
@@ -142,26 +142,26 @@ export class UsersService {
   }
 
   /**
-   * Restablece de forma forzada la contraseña de un usuario subordinado (`PATCH /api/v1/users/:id/password`).
+   * Restablece de forma forzada la contraseña de un usuario subordinado (`PATCH /users/:id/password`).
    *
    * @param userId UUID del usuario cuya clave será restablecida.
    * @param newPassword Nueva contraseña (mínimo 6 caracteres).
    * @returns Mensaje de confirmación del servidor.
    */
   async resetUserPassword(userId: string, newPassword: string): Promise<{ message: string }> {
-    return apiClient.patch<{ message: string }>(`/api/v1/users/${userId}/password`, {
+    return apiClient.patch<{ message: string }>(`/users/${userId}/password`, {
       newPassword,
     });
   }
 
   /**
-   * Elimina permanentemente un usuario y sus archivos asociados en cascada (`DELETE /api/v1/users/:id`).
+   * Elimina permanentemente un usuario y sus archivos asociados en cascada (`DELETE /users/:id`).
    *
    * @param userId UUID del usuario a eliminar.
    * @returns Confirmación de borrado (`{ deleted: boolean }`).
    */
   async deleteUser(userId: string): Promise<{ deleted: boolean }> {
-    const res = await apiClient.delete<{ deleted: boolean }>(`/api/v1/users/${userId}`);
+    const res = await apiClient.delete<{ deleted: boolean }>(`/users/${userId}`);
     return res ?? { deleted: true };
   }
 }

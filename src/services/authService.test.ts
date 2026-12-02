@@ -35,7 +35,7 @@ describe('authService (v3 — Autenticación estricta en sessionStorage, cero se
 
     const s2 = await authService.login({ username: 'ana', password: 'secret' });
     expect(spy).toHaveBeenLastCalledWith(
-      '/api/v1/auth/login',
+      '/auth/login',
       { username: 'ana', password: 'secret' },
       expect.objectContaining({ skipAuth: true, credentials: 'include' })
     );
@@ -43,7 +43,7 @@ describe('authService (v3 — Autenticación estricta en sessionStorage, cero se
     expect(authService.isAdmin()).toBe(false);
   });
 
-  it('getMe() sincroniza perfil del usuario en sesión y createUser() llama a POST /api/v1/users', async () => {
+  it('getMe() sincroniza perfil del usuario en sesión y createUser() llama a POST /users', async () => {
     storageService.saveSession({
       token: 'jwt.token.abc',
       user: { id: 'usr-1', username: 'admin', role: 'ADMIN' },
@@ -62,7 +62,7 @@ describe('authService (v3 — Autenticación estricta en sessionStorage, cero se
     });
 
     await authService.getMe();
-    expect(getSpy).toHaveBeenCalledWith('/api/v1/auth/me');
+    expect(getSpy).toHaveBeenCalledWith('/auth/me');
     expect(storageService.getSession()?.user.username).toBe('admin_real');
 
     const created = await authService.createUser({
@@ -70,7 +70,7 @@ describe('authService (v3 — Autenticación estricta en sessionStorage, cero se
       password: 'secretPassword',
       role: 'COLLABORATOR',
     });
-    expect(postSpy).toHaveBeenCalledWith('/api/v1/users', {
+    expect(postSpy).toHaveBeenCalledWith('/users', {
       username: 'col',
       password: 'secretPassword',
       role: 'COLLABORATOR',
@@ -78,7 +78,7 @@ describe('authService (v3 — Autenticación estricta en sessionStorage, cero se
     expect(created.user.id).toBe('new-1');
   });
 
-  it('changePassword() llama a PATCH /api/v1/auth/password', async () => {
+  it('changePassword() llama a PATCH /auth/password', async () => {
     const patchSpy = vi.spyOn(apiClient, 'patch').mockResolvedValue({
       message: 'Contraseña actualizada exitosamente',
     });
@@ -88,14 +88,14 @@ describe('authService (v3 — Autenticación estricta en sessionStorage, cero se
       newPassword: 'newSecretPassword456',
     });
 
-    expect(patchSpy).toHaveBeenCalledWith('/api/v1/auth/password', {
+    expect(patchSpy).toHaveBeenCalledWith('/auth/password', {
       currentPassword: 'oldSecretPassword123',
       newPassword: 'newSecretPassword456',
     });
     expect(res.message).toBe('Contraseña actualizada exitosamente');
   });
 
-  it('logout() limpia sesión, notifica POST /api/v1/auth/logout con Bearer y tolera fallos de red', async () => {
+  it('logout() limpia sesión, notifica POST /auth/logout con Bearer y tolera fallos de red', async () => {
     storageService.saveSession({
       token: 'real-jwt-999',
       user: { id: 'u1', username: 'admin', role: 'ADMIN' },
@@ -108,7 +108,7 @@ describe('authService (v3 — Autenticación estricta en sessionStorage, cero se
 
     await authService.logout();
     expect(postSpy).toHaveBeenCalledWith(
-      '/api/v1/auth/logout',
+      '/auth/logout',
       undefined,
       expect.objectContaining({
         credentials: 'include',
@@ -157,7 +157,7 @@ describe('authService (v3 — Autenticación estricta en sessionStorage, cero se
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    await expect(apiClient.get('/api/v1/folders')).rejects.toMatchObject({
+    await expect(apiClient.get('/folders')).rejects.toMatchObject({
       status: 401,
       code: 'SESSION_REVOKED',
     });

@@ -27,7 +27,7 @@ export interface FormAssetCardProps {
 /**
  * Tarjeta editorial dedicada a Formularios Dinámicos dentro de carpetas `TABLE`,
  * con contador de entradas (`_count.entries`) y menú contextual Radix `⋯` para
- * abrir la bandeja, configurar (`PATCH /api/v1/forms/:id`) o eliminar en cascada (`DELETE`).
+ * abrir la bandeja, configurar (`PATCH /forms/:id`) o eliminar en cascada (`DELETE`).
  */
 export const FormAssetCard: React.FC<FormAssetCardProps> = ({
   form,

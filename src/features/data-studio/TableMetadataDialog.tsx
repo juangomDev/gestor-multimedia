@@ -17,7 +17,7 @@ export interface TableMetadataDialogProps {
   open: boolean;
   /** Callback de cierre. */
   onOpenChange: (open: boolean) => void;
-  /** UUID del dataset (`PATCH /api/v1/tables/:id/metadata`). */
+  /** UUID del dataset (`PATCH /tables/:id/metadata`). */
   tableId: string;
   /** Nombre legible de la tabla mostrado en cabecera. */
   tableName: string;
@@ -49,7 +49,7 @@ function normalizeMetadata(raw: TableMetadataDialogProps['initialMetadata']): Me
 /**
  * Editor completo de Ficha Técnica (`metadataCard`) para datasets tabulares
  * (`title`, `description`, `tags`, `unit`, `columnsMeta` y `hasSummaryRows`)
- * conectado a `PATCH /api/v1/tables/:id/metadata`.
+ * conectado a `PATCH /tables/:id/metadata`.
  */
 export const TableMetadataDialog: React.FC<TableMetadataDialogProps> = ({
   open,

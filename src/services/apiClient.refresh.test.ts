@@ -32,7 +32,7 @@ describe('apiClient — Cola 401 y rotación de tokens JWT', () => {
 
     let callCount = 0;
     const fetchMock = vi.fn().mockImplementation(async (url: string) => {
-      if (url.includes('/api/v1/images') && callCount === 0) {
+      if (url.includes('/images') && callCount === 0) {
         callCount++;
         return {
           ok: false,
@@ -42,7 +42,7 @@ describe('apiClient — Cola 401 y rotación de tokens JWT', () => {
           json: async () => ({ code: 'UNAUTHORIZED', detail: 'Token has expired' }),
         };
       }
-      if (url.includes('/api/v1/auth/refresh')) {
+      if (url.includes('/auth/refresh')) {
         return {
           ok: true,
           status: 200,
@@ -62,11 +62,11 @@ describe('apiClient — Cola 401 y rotación de tokens JWT', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    const res = await apiClient.get<{ images: Array<{ id: string }> }>('/api/v1/images');
+    const res = await apiClient.get<{ images: Array<{ id: string }> }>('/images');
     expect(res).toEqual({ images: [{ id: 'img-1' }] });
     expect(storageService.getToken()).toBe('fresh.token.jwt');
     expect(fetchMock).toHaveBeenCalledTimes(3);
-    expect(fetchMock.mock.calls[1][0]).toBe('http://localhost:3000/api/v1/auth/refresh');
+    expect(fetchMock.mock.calls[1][0]).toBe('http://localhost:3000/auth/refresh');
     expect((fetchMock.mock.calls[2][1].headers as Headers).get('Authorization')).toBe(
       'Bearer fresh.token.jwt'
     );
@@ -80,7 +80,7 @@ describe('apiClient — Cola 401 y rotación de tokens JWT', () => {
 
     let refreshDispatchedCount = 0;
     const fetchMock = vi.fn().mockImplementation(async (url: string, init?: RequestInit) => {
-      if (url.includes('/api/v1/auth/refresh')) {
+      if (url.includes('/auth/refresh')) {
         refreshDispatchedCount++;
         await new Promise((resolve) => setTimeout(resolve, 20));
         return {
@@ -110,9 +110,9 @@ describe('apiClient — Cola 401 y rotación de tokens JWT', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     const [r1, r2, r3] = await Promise.all([
-      apiClient.get('/api/v1/images'),
-      apiClient.get('/api/v1/tables'),
-      apiClient.get('/api/v1/folders'),
+      apiClient.get('/images'),
+      apiClient.get('/tables'),
+      apiClient.get('/folders'),
     ]);
 
     expect(r1).toHaveProperty('success', true);
@@ -141,13 +141,13 @@ describe('apiClient — Cola 401 y rotación de tokens JWT', () => {
       })
     );
 
-    await expect(apiClient.get('/api/v1/images')).rejects.toThrow(ApiError);
+    await expect(apiClient.get('/images')).rejects.toThrow(ApiError);
     expect(unauthorizedListener).toHaveBeenCalledTimes(1);
     expect(storageService.getSession()).toBeNull();
     unsubscribe();
   });
 
-  it('NO intenta refrescar el token en /api/v1/auth/login', async () => {
+  it('NO intenta refrescar el token en /auth/login', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: false,
       status: 401,
@@ -158,7 +158,7 @@ describe('apiClient — Cola 401 y rotación de tokens JWT', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     await expect(
-      apiClient.post('/api/v1/auth/login', { username: 'wrong', password: 'bad' })
+      apiClient.post('/auth/login', { username: 'wrong', password: 'bad' })
     ).rejects.toThrow('Usuario o clave inválidos');
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
@@ -182,7 +182,7 @@ describe('apiClient — Cola 401 y rotación de tokens JWT', () => {
           json: async () => ({ code: 'UNAUTHORIZED', detail: 'Token expired' }),
         };
       }
-      if (url.includes('/api/v1/auth/refresh')) {
+      if (url.includes('/auth/refresh')) {
         return {
           ok: true,
           status: 200,
@@ -209,7 +209,7 @@ describe('apiClient — Cola 401 y rotación de tokens JWT', () => {
     expect(fetchMock.mock.calls[0][1].credentials).toBe('include');
   });
 
-  it('NO intenta refrescar ni expulsa al usuario ante 401 en PATCH /api/v1/auth/password', async () => {
+  it('NO intenta refrescar ni expulsa al usuario ante 401 en PATCH /auth/password', async () => {
     storageService.saveSession({
       token: 'valid.session.jwt',
       user: { id: 'u1', username: 'admin', role: 'ADMIN' },
@@ -223,7 +223,7 @@ describe('apiClient — Cola 401 y rotación de tokens JWT', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     await expect(
-      apiClient.patch('/api/v1/auth/password', { currentPassword: 'wrong', newPassword: 'New123!' })
+      apiClient.patch('/auth/password', { currentPassword: 'wrong', newPassword: 'New123!' })
     ).rejects.toMatchObject({ status: 401, code: 'INVALID_PASSWORD' });
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -241,7 +241,7 @@ describe('apiClient — Cola 401 y rotación de tokens JWT', () => {
     let slowAttempts = 0;
 
     const fetchMock = vi.fn().mockImplementation(async (url: string, init?: RequestInit) => {
-      if (url.includes('/api/v1/auth/refresh')) {
+      if (url.includes('/auth/refresh')) {
         refreshCount += 1;
         return jsonRes(200, { token: 'rotated.jwt' });
       }
@@ -279,7 +279,7 @@ describe('apiClient — Cola 401 y rotación de tokens JWT', () => {
     });
 
     const fetchMock = vi.fn().mockImplementation(async (url: string) => {
-      if (url.includes('/api/v1/auth/refresh')) {
+      if (url.includes('/auth/refresh')) {
         storageService.saveSession(null);
         return jsonRes(200, { token: 'zombie.jwt' });
       }
@@ -287,7 +287,7 @@ describe('apiClient — Cola 401 y rotación de tokens JWT', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    await expect(apiClient.get('/api/v1/images')).rejects.toThrow(ApiError);
+    await expect(apiClient.get('/images')).rejects.toThrow(ApiError);
     expect(storageService.getSession()).toBeNull();
   });
 });

@@ -11,7 +11,7 @@ import type { FolderItem } from '../../types/media';
 /**
  * Evalúa si el usuario actual es propietario de la carpeta o `ADMIN`, condición exigida por
  * `monolith-backend` para operaciones destructivas reservadas al dueño (por ejemplo, eliminar
- * entradas individuales de formularios vía `DELETE /api/v1/forms/entries/:id`).
+ * entradas individuales de formularios vía `DELETE /forms/entries/:id`).
  *
  * A diferencia de `useFolderWriteAccess`, retorna siempre `false` para `COLLABORATOR`
  * (incluso con permiso `EDIT`) y para un `MANAGER` invitado en carpetas ajenas.

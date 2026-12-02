@@ -32,7 +32,7 @@ export interface FetchTablesOptions {
 }
 
 /**
- * Metadatos de paginación devueltos por `GET /api/v1/tables`.
+ * Metadatos de paginación devueltos por `GET /tables`.
  */
 export interface TablesPaginationMeta {
   total: number;
@@ -55,7 +55,7 @@ export interface PaginatedTablesResult {
  */
 export class TablesService {
   /**
-   * Sube un dataset `.csv`, `.xlsx`, `.xls` o `.json` (`POST /api/v1/tables`).
+   * Sube un dataset `.csv`, `.xlsx`, `.xls` o `.json` (`POST /tables`).
    *
    * @param file Archivo tabular soportado.
    * @param folderId UUID de carpeta destino de tipo `TABLE`.
@@ -75,7 +75,7 @@ export class TablesService {
     formData.append('file', file);
 
     const rawRes = await apiClient.post<RawApiTable & { table?: RawApiTable }>(
-      '/api/v1/tables',
+      '/tables',
       formData
     );
     const res = rawRes.table || rawRes;
@@ -87,14 +87,14 @@ export class TablesService {
   }
 
   /**
-   * Renombra un dataset tabular (`PATCH /api/v1/tables/:id`).
+   * Renombra un dataset tabular (`PATCH /tables/:id`).
    */
   async renameTable(id: string, tableName: string): Promise<TableItem> {
     return executeTableRename(id, tableName);
   }
 
   /**
-   * Sustituye en caliente el archivo de una tabla (`PUT /api/v1/tables/:id`) soportando
+   * Sustituye en caliente el archivo de una tabla (`PUT /tables/:id`) soportando
    * `.csv`, `.xlsx`, `.xls` y `.json` (Fase 21).
    */
   async hotSwapTable(id: string, file: File): Promise<TableItem> {
@@ -218,12 +218,12 @@ export class TablesService {
   }
 
   /**
-   * Actualiza la Ficha Técnica (`metadataCard`) de un dataset (`PATCH /api/v1/tables/:id/metadata`).
+   * Actualiza la Ficha Técnica (`metadataCard`) de un dataset (`PATCH /tables/:id/metadata`).
    */
   async updateTableMetadata(id: string, metadata: MetadataCard): Promise<TableItem> {
     const res = await apiClient.patch<
       Partial<RawApiTable> & { table?: Partial<RawApiTable>; metadataCard?: MetadataCard }
-    >(`/api/v1/tables/${id}/metadata`, metadata);
+    >(`/tables/${id}/metadata`, metadata);
 
     const payload = res?.table || res || {};
     const normalized = normalizeTableItem(payload, storageService.getApiBaseUrl(), { id });
@@ -242,14 +242,14 @@ export class TablesService {
   }
 
   /**
-   * Elimina un dataset del servidor (`DELETE /api/v1/tables/:id`).
+   * Elimina un dataset del servidor (`DELETE /tables/:id`).
    */
   async deleteTable(id: string): Promise<void> {
-    await apiClient.delete(`/api/v1/tables/${id}`);
+    await apiClient.delete(`/tables/${id}`);
   }
 
   /**
-   * Lista datasets tabulares desde `GET /api/v1/tables` devolviendo items y metadatos de paginación.
+   * Lista datasets tabulares desde `GET /tables` devolviendo items y metadatos de paginación.
    */
   async listTables(options?: FetchTablesOptions): Promise<PaginatedTablesResult> {
     const params = new URLSearchParams();
@@ -266,7 +266,7 @@ export class TablesService {
       page?: number;
       limit?: number;
       totalPages?: number;
-    }>(qs ? `/api/v1/tables?${qs}` : '/api/v1/tables');
+    }>(qs ? `/tables?${qs}` : '/tables');
 
     const baseUrl = storageService.getApiBaseUrl();
     const items = (res.tables || []).map((t) => normalizeTableItem(t, baseUrl));

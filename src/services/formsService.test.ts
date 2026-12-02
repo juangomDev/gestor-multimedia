@@ -35,7 +35,7 @@ describe('formsService (v2 Stateless)', () => {
 
       const result = await formsService.listForms();
       expect(result).toEqual(mockForms);
-      expect(apiClient.get).toHaveBeenCalledWith('/api/v1/forms');
+      expect(apiClient.get).toHaveBeenCalledWith('/forms');
     });
 
     it('debe retornar data o forms si la respuesta viene envuelta en un objeto', async () => {
@@ -73,7 +73,7 @@ describe('formsService (v2 Stateless)', () => {
       });
 
       expect(apiClient.get).toHaveBeenCalledWith(
-        '/api/v1/forms?folderId=fld-tbl-9&search=denuncia&page=2&limit=25'
+        '/forms?folderId=fld-tbl-9&search=denuncia&page=2&limit=25'
       );
     });
   });
@@ -93,7 +93,7 @@ describe('formsService (v2 Stateless)', () => {
 
       const result = await formsService.getForm('peticiones');
       expect(result).toEqual(mockForm);
-      expect(apiClient.get).toHaveBeenCalledWith('/api/v1/forms/peticiones');
+      expect(apiClient.get).toHaveBeenCalledWith('/forms/peticiones');
     });
   });
 
@@ -117,7 +117,7 @@ describe('formsService (v2 Stateless)', () => {
 
       const result = await formsService.createForm(input);
       expect(result).toEqual(created);
-      expect(apiClient.post).toHaveBeenCalledWith('/api/v1/forms', {
+      expect(apiClient.post).toHaveBeenCalledWith('/forms', {
         ...input,
         allowedResolutionStates: ['VALID', 'INVALID'],
       });
@@ -153,7 +153,7 @@ describe('formsService (v2 Stateless)', () => {
       expect(res.entries).toEqual(mockEntries);
       expect(res.total).toBe(1);
       expect(apiClient.get).toHaveBeenCalledWith(
-        '/api/v1/forms/f-1/entries?month=2026-03&status=NEW&page=1&limit=20'
+        '/forms/f-1/entries?month=2026-03&status=NEW&page=1&limit=20'
       );
     });
 
@@ -165,7 +165,7 @@ describe('formsService (v2 Stateless)', () => {
   });
 
   describe('resolveEntry & dispatchEntry', () => {
-    it('debe llamar a PATCH /api/v1/forms/entries/:id/resolve con resolutionPayload y status', async () => {
+    it('debe llamar a PATCH /forms/entries/:id/resolve con resolutionPayload y status', async () => {
       const resolved = {
         id: 'e-1',
         formId: 'f-1',
@@ -183,7 +183,7 @@ describe('formsService (v2 Stateless)', () => {
       });
 
       expect(res).toEqual(resolved);
-      expect(apiClient.patch).toHaveBeenCalledWith('/api/v1/forms/entries/e-1/resolve', {
+      expect(apiClient.patch).toHaveBeenCalledWith('/forms/entries/e-1/resolve', {
         resolutionPayload: { dictamen: 'Aprobado' },
         status: 'VALID',
       });
@@ -202,7 +202,7 @@ describe('formsService (v2 Stateless)', () => {
       ).rejects.toMatchObject({ status: 409, code: 'ENTRY_ALREADY_RESOLVED' });
     });
 
-    it('debe llamar a POST /api/v1/forms/entries/:id/dispatch', async () => {
+    it('debe llamar a POST /forms/entries/:id/dispatch', async () => {
       const dispatchResponse = {
         dispatched: true,
         targetUrl: 'https://webhook.org/test',
@@ -213,7 +213,7 @@ describe('formsService (v2 Stateless)', () => {
 
       const res = await formsService.dispatchEntry('e-1');
       expect(res).toEqual(dispatchResponse);
-      expect(apiClient.post).toHaveBeenCalledWith('/api/v1/forms/entries/e-1/dispatch', {});
+      expect(apiClient.post).toHaveBeenCalledWith('/forms/entries/e-1/dispatch', {});
     });
   });
 
@@ -229,7 +229,7 @@ describe('formsService (v2 Stateless)', () => {
 
       const res = await formsService.downloadExport('f-1', 'csv', { month: '2026-03' });
       expect(apiClient.download).toHaveBeenCalledWith(
-        '/api/v1/forms/f-1/export?format=csv&month=2026-03',
+        '/forms/f-1/export?format=csv&month=2026-03',
         'formulario-f-1.csv'
       );
       expect(res.filename).toBe('reporte.csv');
@@ -237,7 +237,7 @@ describe('formsService (v2 Stateless)', () => {
   });
 
   describe('updateForm & deleteForm', () => {
-    it('debe actualizar configuración parcial con PATCH /api/v1/forms/:id incluyendo externalTargetUrl null', async () => {
+    it('debe actualizar configuración parcial con PATCH /forms/:id incluyendo externalTargetUrl null', async () => {
       const updated = {
         id: 'f-1',
         slug: 'soporte-tecnico',
@@ -258,7 +258,7 @@ describe('formsService (v2 Stateless)', () => {
         externalTargetUrl: null,
       });
 
-      expect(apiClient.patch).toHaveBeenCalledWith('/api/v1/forms/f-1', {
+      expect(apiClient.patch).toHaveBeenCalledWith('/forms/f-1', {
         title: 'Soporte Técnico 2026',
         allowedResolutionStates: ['VALID', 'INVALID', 'OBSERVED'],
         autoResolveWithAi: true,
@@ -269,11 +269,11 @@ describe('formsService (v2 Stateless)', () => {
       expect(result.externalTargetUrl).toBeNull();
     });
 
-    it('debe eliminar el formulario y su tabla abierta vinculada con DELETE /api/v1/forms/:id', async () => {
+    it('debe eliminar el formulario y su tabla abierta vinculada con DELETE /forms/:id', async () => {
       vi.mocked(apiClient.delete).mockResolvedValueOnce({ deleted: true, id: 'f-1' });
 
       const res = await formsService.deleteForm('f-1');
-      expect(apiClient.delete).toHaveBeenCalledWith('/api/v1/forms/f-1');
+      expect(apiClient.delete).toHaveBeenCalledWith('/forms/f-1');
       expect(res).toEqual({ deleted: true, id: 'f-1' });
     });
   });

@@ -194,7 +194,7 @@ export const CreateFormDialog: React.FC<CreateFormDialogProps> = ({
             required
           />
           <Input
-            label="Slug público (/api/v1/public/forms/:slug/entries)"
+            label="Slug público (/public/forms/:slug/entries)"
             value={slug}
             mono
             onChange={(e) => {
