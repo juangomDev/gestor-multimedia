@@ -1,5 +1,12 @@
-import autoTable from 'jspdf-autotable';
+import autoTableImport from 'jspdf-autotable';
 import type { FormAnalyticalReport } from '../../../types/reports';
+
+const autoTable: typeof autoTableImport =
+  typeof autoTableImport === 'function'
+    ? autoTableImport
+    : ((autoTableImport as unknown as { default?: typeof autoTableImport; autoTable?: typeof autoTableImport }).default ??
+        (autoTableImport as unknown as { autoTable?: typeof autoTableImport }).autoTable ??
+        autoTableImport);
 import {
   formatCount,
   formatHoursDuration,
